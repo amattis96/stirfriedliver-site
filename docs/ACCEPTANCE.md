@@ -1,6 +1,6 @@
 # Acceptance — Stir Fried Liver Demo
 
-> **Stato generale:** Demo statica pubblicata e verificata su mobile senza login. Un solo punto resta **`da verificare`**: il test di pubblicazione reale tramite Pages CMS (`https://app.pagescms.org`), bloccato in assenza di autorizzazione interattiva della GitHub App su `amattis96/stirfriedliver-site`.
+> **Stato generale:** **`verificato`** — Demo statica pubblicata su GitHub Pages, verificata su mobile senza login e provata end-to-end tramite pubblicazione reale dal back-office Pages CMS (`https://app.pagescms.org`).
 
 ## 1. Deployment live
 
@@ -62,16 +62,28 @@ Controlli statici su `dist/` (build subpath `/stirfriedliver-site`):
 - `/Users/antoniomattis/.gemini/antigravity/brain/c58f730c-849a-41ad-996c-4034a939b2c2/mobile-comic-reader.png` — Paper Boat Crossing panel 01 e transcript drawer
 - `/Users/antoniomattis/.gemini/antigravity/brain/c58f730c-849a-41ad-996c-4034a939b2c2/mobile-journal-entry.png` — Ferry Crossing Notes layout carnet-de-voyage mobile
 
-## 4. Prova di pubblicazione singola via Pages CMS — **`da verificare`**
+## 4. Prova di pubblicazione singola via Pages CMS — **`verificato`**
 
-- **Stato:** **`da verificare`**
-- **Configurazione pronta su `main`:** `.pages.yml` è stato committato e pushato con la sola collection `journal` (`content/journal`, formato JSON, campi obbligatori `title`, `date`, `image`, `imageAlt`, `body`; upload media in `public/media` -> output `/media`, max 2 MB, rename random, estensioni `jpg|jpeg|png|webp`; `rename: false`, `delete: false`).
-- **Blocco esatto:** non è stato possibile verificare né completare l'autorizzazione della GitHub App / sessione OAuth di Pages CMS (`https://app.pagescms.org`) per `amattis96/stirfriedliver-site` da CLI.
-  - `gh api user/installations` restituisce **HTTP 403**: `"You must authenticate with an access token authorized to a GitHub App in order to list installations"`.
-  - `gh api repos/amattis96/stirfriedliver-site/events` restituisce `[]` (nessun commit/evento da app esterne).
-  - Nessun login o bypass è stato eseguito.
-- **Unico passo per Antonio (1-step):**
-  1. Apri `https://app.pagescms.org`, accedi con GitHub (`amattis96`), autorizza la GitHub App di Pages CMS sul repository `amattis96/stirfriedliver-site`, crea una voce **Journal** di prova (`Title`, `Date`, `Image`, `Image description`, `Text`) e salva: `deploy.yml` rigenererà e pubblicherà automaticamente il sito con la nuova voce visibile su `/journal/` e in Home.
+- **Stato:** **`verificato`** (flusso end-to-end Pages CMS -> commit su `main` -> validazione schema & pipeline media -> GitHub Pages deploy -> verifica mobile live).
+- **Configurazione usata:** `.pages.yml` con la sola collection `journal` (`content/journal`, formato JSON, campi obbligatori `title`, `date`, `image`, `imageAlt`, `body`; upload media in `public/media` -> output `/media`, max 2 MB, rename random, estensioni `jpg|jpeg|png|webp`; `rename: false`, `delete: false`).
+- **Commit creati da Pages CMS su `main`:**
+  - Media upload: `11ada070bd733cd109b38fe9190a5f120f559b7e` (`Create public/media/37dc0ee7196dd5deb8a04125.png (via Pages CMS)`, 1.001.643 byte, 2026-12-18T23:54:27Z, Run [`50413963440`](https://github.com/amattis96/stirfriedliver-site/actions/runs/50413963440) -> `success`).
+  - Voce Journal: `2ccdcbe05e24e647f2640fda5ab1468100fab508` (`Create content/journal/hristmas-demo-test.json (via Pages CMS)`, 2026-12-18T23:55:10Z).
+- **Autore / committer / login GitHub:** `Antonio Mattis <69153902+amattis96@users.noreply.github.com>` (`amattis96`).
+- **File creati:**
+  - `public/media/37dc0ee7196dd5deb8a04125.png` (convertito automaticamente in WebP da `prepare:media` -> `_media/37dc0ee7196dd5deb8a04125-3ebdf214-960w.webp`).
+  - `content/journal/hristmas-demo-test.json` (`title: "hristmas Demo Test"`, `date: "2026-12-19"`, `image: "/media/37dc0ee7196dd5deb8a04125.png"`, `imageAlt: "immagine di test"`, `body: "Lorem ipsum dolres ecc-"`).
+- **GitHub Actions deploy del contenuto CMS:**
+  - Run ID: `50414052022` — `https://github.com/amattis96/stirfriedliver-site/actions/runs/50414052022`
+  - Esito: **`success`** (`build` 21s + `deploy` 10s).
+- **Live URL voce pubblicata:** `https://amattis96.github.io/stirfriedliver-site/journal/hristmas-demo-test/`
+- **Verifica mobile live (`verifier`, viewport `390×844`, no login):**
+  - Errori console / network / 404: **0** (`errors: []`, `badResponses: []`, `failedRequests: []`) su `/`, `/journal/` e `/journal/hristmas-demo-test/`.
+  - **Home (`/`):** HTTP 200, `noindex, nofollow`, zero overflow (`390 <= 390`), *Latest from the Journal* mostra `hristmas Demo Test` con link a `/stirfriedliver-site/journal/hristmas-demo-test/` e immagine WebP caricata (`alt="immagine di test"`, `358×358`, `brokenImgs: 0`).
+  - **Journal index (`/journal/`):** HTTP 200, `noindex, nofollow`, zero overflow (`390 <= 390`), 2 voci con `hristmas Demo Test` al primo posto (sopra `Ferry Crossing Notes`), immagine caricata (`358×358`, `brokenImgs: 0`).
+  - **Journal detail (`/journal/hristmas-demo-test/`):** HTTP 200, `noindex, nofollow`, zero overflow (`390 <= 390`), `<title>` `hristmas Demo Test — Journal — Stir Fried Liver`, H1 `hristmas Demo Test`, data `19 Dec 2026` (`2026-12-19`), immagine caricata (`366×366`, `filter: none`, `alt="immagine di test"`), corpo `Lorem ipsum dolres ecc-` renderizzato correttamente.
+  - **Screenshot mobile verificato (`390×844`):** `/Users/antoniomattis/.gemini/antigravity/brain/c58f730c-849a-41ad-996c-4034a939b2c2/mobile-cms-journal-entry.png` — Live Pages CMS journal entry on mobile.
+- *Nota di pulizia post-demo:* la voce di prova `content/journal/hristmas-demo-test.json` e il file `public/media/37dc0ee7196dd5deb8a04125.png` possono essere rimossi da GitHub quando non più necessari per la dimostrazione (`delete: false` in `.pages.yml` per sicurezza).
 
 ## 5. Note per il futuro (fuori scope di questa demo)
 
