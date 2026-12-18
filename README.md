@@ -35,7 +35,7 @@ Development and testing take place in this repository. Ownership will be transfe
 
 ## Development
 
-Read [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md) before starting implementation.
+Read [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md) before starting implementation. The visual direction (concept, colour, typography, motion) is drafted in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
 The document, written in Italian, defines the architecture, data contracts, publishing workflow, acceptance criteria, implementation tickets, ownership handover and migration plan.
 
