@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionStamp from '../../../components/SectionStamp.astro';
+import WorkCard from '../../../components/WorkCard.astro';
+import CropMarks from '../../../components/CropMarks.astro';
+import { getAllWork, getWorkByCategory } from '../../../data/content';
+import { SECTIONS } from '../../../data/site';
+import { sitePath } from '../../../lib/urls';
+
+const allWork = await getAllWork();
+const comics = await getWorkByCategory('comic');
+const illustrations = await getWorkByCategory('illustration');
+const sketchbook = await getWorkByCategory('sketchbook');
+
+const tabs = [
+  { key: 'all' as const, label: 'All Work', href: '/work/', count: allWork.length, active: false },
+  { key: 'comics' as const, label: 'Comics', href: SECTIONS.comics.href, count: comics.length, active: false },
+  { key: 'illustrations' as const, label: 'Illustrations', href: SECTIONS.illustrations.href, count: illustrations.length, active: true },
+  { key: 'sketchbook' as const, label: 'Sketchbook', href: SECTIONS.sketchbook.href, count: sketchbook.length, active: false },
+];
+---
+
+<BaseLayout
+  title="Illustrations"
+  description="Poster-style single-sheet illustrations and ink studies framed with generous gallery margins."
+  section="illustrations"
+  canonicalPath="/work/illustrations/"
+>
+  <section class="illu-hero section-band pattern-diag-hatch">
+    <div class="container">
+      <div class="hero-plate plate">
+        <CropMarks />
+        <div class="hero-stamp-row">
+          <SectionStamp section="illustrations" size="md" showLabel={true} />
+          <span class="sfx-kicker hero-sfx">Poster Room · 海报</span>
+        </div>
+        <h1 class="display-title hero-title">Illustrations</h1>
+        <p class="hero-lead">
+          Standalone posters, prints, and ink studies hung with room to breathe.
+          Vermilion seal accents mark this gallery wing; the items below are synthetic demo placeholders.
+        </p>
+
+        <nav class="filter-bar" aria-label="Filter work by category">
+          <ul class="filter-list">
+            {tabs.map((tab) => (
+              <li>
+                <a
+                  href={sitePath(tab.href)}
+                  class:list={['filter-pill', tab.active && 'is-active']}
+                  data-section={tab.key === 'all' ? undefined : tab.key}
+                  aria-current={tab.active ? 'page' : undefined}
+                >
+                  {tab.key === 'all' ? (
+                    <span>{tab.label}</span>
+                  ) : (
+                    <SectionStamp section={tab.key} size="sm" showLabel={true} />
+                  )}
+                  <span class="filter-count">{tab.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="poster-gallery-band section-band">
+    <div class="container">
+      <header class="gallery-heading">
+        <h2 class="gallery-title">Single-Sheet Prints</h2>
+        <span class="gallery-count">{illustrations.length} demo {illustrations.length === 1 ? 'plate' : 'plates'}</span>
+      </header>
+
+      <div class="poster-grid">
+        {illustrations.map((entry, idx) => (
+          <div class="poster-slot">
+            <WorkCard entry={entry} eager={idx === 0} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .illu-hero {
+    padding-block: 1.75rem 2.25rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .hero-plate {
+    position: relative;
+    padding: 1.5rem 1.25rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .hero-stamp-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .hero-sfx {
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.2rem, 9vw, 4rem);
+    line-height: 0.95;
+  }
+
+  .hero-lead {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .filter-bar {
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1.5px solid var(--line);
+  }
+
+  .filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    background: var(--paper-2);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 700;
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--accent);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+
+  .filter-pill:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+
+  .filter-pill.is-active {
+    background: var(--paper);
+    border-color: var(--accent);
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+
+  .filter-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.3rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .poster-gallery-band {
+    padding-block: 2.5rem 4rem;
+  }
+
+  .gallery-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .gallery-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .gallery-count {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .poster-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .poster-slot {
+    min-width: 0;
+  }
+
+  @media (min-width: 720px) {
+    .hero-plate {
+      padding: 2.25rem;
+    }
+
+    .poster-gallery-band {
+      padding-block: 3.5rem 4.5rem;
+    }
+
+    .poster-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-pill {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,161 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-label="Theme: System. Switch to Light"
+  title="Cycle theme: System / Light / Dark"
+>
+  <span class="theme-toggle__icon theme-toggle__icon--system" aria-hidden="true">
+    <Icon name="monitor" size={18} />
+  </span>
+  <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">
+    <Icon name="sun" size={18} />
+  </span>
+  <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">
+    <Icon name="moon" size={18} />
+  </span>
+  <span class="theme-toggle__label" data-theme-label>Auto</span>
+</button>
+
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = 'sfl-theme';
+    const ORDER = ['system', 'light', 'dark'];
+    const LABELS = { system: 'Auto', light: 'Light', dark: 'Dark' };
+    const FULL_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
+
+    function getCurrentTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      } catch {
+        // ignore storage errors
+      }
+      const attr = document.documentElement.dataset.theme;
+      if (attr === 'light' || attr === 'dark' || attr === 'system') return attr;
+      return 'system';
+    }
+
+    function applyTheme(theme, persist) {
+      document.documentElement.dataset.theme = theme;
+      if (persist) {
+        try {
+          if (theme === 'system') {
+            localStorage.removeItem(STORAGE_KEY);
+          } else {
+            localStorage.setItem(STORAGE_KEY, theme);
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+      syncButtons(theme);
+    }
+
+    function syncButtons(theme) {
+      const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('data-current-theme', theme);
+        btn.setAttribute(
+          'aria-label',
+          `Theme: ${FULL_LABELS[theme]}. Switch to ${FULL_LABELS[next]}`
+        );
+        const labelEl = btn.querySelector('[data-theme-label]');
+        if (labelEl) labelEl.textContent = LABELS[theme];
+      });
+    }
+
+    const initial = getCurrentTheme();
+    syncButtons(initial);
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.themeBound === 'true') return;
+      btn.dataset.themeBound = 'true';
+      btn.addEventListener('click', () => {
+        const current = getCurrentTheme();
+        const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+        applyTheme(next, true);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.4rem 0.65rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--accent);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 140ms ease;
+    white-space: nowrap;
+  }
+
+  .theme-toggle:hover {
+    background-color: var(--paper-2);
+  }
+
+  .theme-toggle:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--accent);
+  }
+
+  .theme-toggle__icon {
+    display: none;
+    line-height: 0;
+  }
+
+  /* Default icon visibility driven by html[data-theme] so it is accurate before JS runs */
+  :global(:root:not([data-theme])) .theme-toggle__icon--system,
+  :global(:root[data-theme='system']) .theme-toggle__icon--system {
+    display: inline-flex;
+  }
+
+  :global(:root[data-theme='light']) .theme-toggle__icon--light {
+    display: inline-flex;
+  }
+
+  :global(:root[data-theme='dark']) .theme-toggle__icon--dark {
+    display: inline-flex;
+  }
+
+  .theme-toggle__label {
+    display: none;
+  }
+
+  @media (min-width: 420px) {
+    .theme-toggle__label {
+      display: inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle:active {
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .theme-toggle {
+      box-shadow: none;
+      border-color: CanvasText;
+    }
+  }
+</style>

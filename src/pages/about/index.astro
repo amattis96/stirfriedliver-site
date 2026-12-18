@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionStamp from '../../components/SectionStamp.astro';
+import CropMarks from '../../components/CropMarks.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { sitePath } from '../../lib/urls';
+
+const storyPanels = [
+  {
+    number: '01',
+    title: 'Portrait placeholder',
+    subtitle: 'Waiting for approved image',
+    caption:
+      'Panel 01 — Portrait placeholder. Reserved for Andrew Chen’s approved author portrait or self-portrait illustration.',
+    aspect: 'portrait',
+  },
+  {
+    number: '02',
+    title: 'Studio & practice placeholder',
+    subtitle: 'Waiting for approved bio text',
+    caption:
+      'Panel 02 — Studio & practice placeholder. Reserved for Andrew Chen’s own words about his drawing tools, process, and themes.',
+    aspect: 'landscape',
+  },
+  {
+    number: '03',
+    title: 'Influences & selected milestones placeholder',
+    subtitle: 'Waiting for approved notes',
+    caption:
+      'Panel 03 — Influences & selected milestones placeholder. Reserved for confirmed exhibitions, publications, or collaborations.',
+    aspect: 'landscape',
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Placeholder biography layout inspired by Lianhuanhua panel-and-caption storytelling."
+  section="about"
+  canonicalPath="/about/"
+>
+  <section class="about-hero pattern-panel-grid">
+    <div class="container">
+      <div class="plate about-hero-plate">
+        <CropMarks />
+        <div class="about-hero-meta">
+          <SectionStamp section="about" size="md" showLabel={true} />
+          <span class="about-mode">
+            <ruby lang="zh-Hans">
+              连环画<rt>liánhuánhuà</rt>
+            </ruby>
+            <span>panel layout</span>
+          </span>
+        </div>
+
+        <h1 class="display-title about-title">About {site.author}</h1>
+        <p class="about-note">{site.aboutNote}</p>
+
+        <div class="about-notice">
+          <span class="badge-demo">Layout placeholder</span>
+          <span>No biographical facts, portrait, or milestones have been invented for this preview.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band" aria-labelledby="storyboard-heading">
+    <div class="container">
+      <div class="storyboard-head">
+        <p class="sfx-kicker">BIOGRAPHY STORYBOARD</p>
+        <h2 id="storyboard-heading" class="storyboard-title">
+          Three-panel caption structure
+        </h2>
+        <p class="storyboard-desc">
+          Inspired by classic pocket picture-books (<span lang="zh-Hans">连环画</span>): one crisp framed image above a calm narrative caption underneath.
+        </p>
+      </div>
+
+      <ol class="storyboard-grid" role="list">
+        {storyPanels.map((panel) => (
+          <li class="story-panel plate">
+            <CropMarks />
+            <div class="story-panel-frame" aria-hidden="true">
+              <span class="story-panel-index">{panel.number}</span>
+              <div class="story-panel-placeholder">
+                <p class="story-panel-label">{panel.title}</p>
+                <p class="story-panel-sub">{panel.subtitle}</p>
+              </div>
+            </div>
+            <p class="story-panel-caption">{panel.caption}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="about-next-links">
+        <a href={sitePath('/work/')} class="btn btn-accent">
+          <span>Explore demo work</span>
+          <Icon name="arrow-right" size={18} />
+        </a>
+        <a href={sitePath('/contact/')} class="btn">
+          <span>Go to Contact postcard</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .about-hero-plate {
+    position: relative;
+    background: var(--paper);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  .about-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-mode {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .about-title {
+    margin: 0;
+    font-size: clamp(2.15rem, 6.5vw, 3.9rem);
+    line-height: 0.98;
+  }
+
+  .about-note {
+    margin: 1rem 0 0;
+    max-width: 60ch;
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .about-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+    padding: 0.8rem 0.95rem;
+    border: 2px solid var(--ink);
+    border-left: 5px solid var(--pencil);
+    background: var(--paper-2);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .storyboard-head {
+    margin-bottom: 1.75rem;
+  }
+
+  .storyboard-title {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.5rem, 3.8vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .storyboard-desc {
+    margin: 0.5rem 0 0;
+    max-width: 58ch;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .storyboard-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 780px) {
+    .storyboard-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.35rem;
+    }
+  }
+
+  .story-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    padding: 1rem;
+  }
+
+  .story-panel-frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    padding: 1.5rem 1rem;
+    border: 2px dashed var(--accent);
+    background: var(--paper-2);
+    text-align: center;
+  }
+
+  .story-panel-index {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 1.6rem;
+    padding-inline: 0.4rem;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    font-family: var(--font-sfx);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .story-panel-placeholder {
+    max-width: 22ch;
+  }
+
+  .story-panel-label {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .story-panel-sub {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .story-panel-caption {
+    margin: 0.9rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink);
+    flex: 1 1 auto;
+  }
+
+  .about-next-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

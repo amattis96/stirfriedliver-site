@@ -1,0 +1,18 @@
+{
+  "title": "Ferry Crossing Notes",
+  "date": "2026-12-18",
+  "image": "/media/demo-journal-ferry.webp",
+  "imageAlt": "Ochre and sepia ink-and-wash illustration of a small ferry crossing calm water toward distant hills.",
+  "body": "*Demo entry — placeholder text not written by Andrew Chen.*\n\nThis Journal page uses the exact minimal fields connected to **Pages CMS**: title, date, one cover image with alt text, and plain Markdown body text.\n\nWhen a new entry is saved in Pages CMS, it is committed straight to GitHub, validated, rebuilt, and published automatically at the top of this list.",
+  "summary": "A placeholder travel-notebook entry showing how Journal articles appear on mobile and connect to the single Pages CMS form.",
+  "caption": "Demo carnet-de-voyage plate — ochre wash and ink linework.",
+  "category": "travel",
+  "credits": [
+    {
+      "name": "Demo project placeholder",
+      "role": "text & illustration",
+      "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
+    }
+  ],
+  "demoPlaceholder": true
+}

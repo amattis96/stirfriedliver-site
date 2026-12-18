@@ -1,0 +1,54 @@
+media:
+  input: public/media
+  output: /media
+  extensions: [jpg, jpeg, png, webp]
+  maxsize: 2097152
+  rename: random
+
+settings:
+  content:
+    merge: true
+  commit:
+    identity: app
+
+content:
+  - name: journal
+    label: Journal
+    type: collection
+    path: content/journal
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    operations:
+      rename: false
+      delete: false
+    view:
+      primary: title
+      fields: [title, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: image
+        label: Image
+        type: image
+        required: true
+      - name: imageAlt
+        label: Image description (alt text)
+        type: string
+        required: true
+      - name: body
+        label: Text
+        type: text
+        required: true
+        description: "Plain text or simple Markdown. Upload images using the Image field above."

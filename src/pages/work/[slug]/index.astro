@@ -1,0 +1,426 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionStamp from '../../../components/SectionStamp.astro';
+import Icon from '../../../components/Icon.astro';
+import CropMarks from '../../../components/CropMarks.astro';
+import ComicReader from '../../../components/ComicReader.astro';
+import { getAllWork, formatDisplayDate, type WorkDoc } from '../../../data/content';
+import { SECTIONS, type SectionKey } from '../../../data/site';
+import { renderSafeMarkdown } from '../../../lib/markdown';
+import { sitePath } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const allWork = await getAllWork();
+  return allWork.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prevEntry: idx > 0 ? allWork[idx - 1] : null,
+      nextEntry: idx < allWork.length - 1 ? allWork[idx + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  entry: WorkDoc;
+  prevEntry: WorkDoc | null;
+  nextEntry: WorkDoc | null;
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+
+const categoryToSection: Record<WorkDoc['data']['category'], SectionKey> = {
+  comic: 'comics',
+  illustration: 'illustrations',
+  sketchbook: 'sketchbook',
+};
+
+const sectionKey = categoryToSection[entry.data.category];
+const sectionMeta = SECTIONS[sectionKey];
+
+const patternClass =
+  sectionKey === 'comics'
+    ? 'pattern-fine-dots'
+    : sectionKey === 'illustrations'
+      ? 'pattern-diag-hatch'
+      : 'pattern-blue-grid';
+
+const totalPanels = entry.data.sections.reduce((sum, s) => sum + s.pages.length, 0);
+const chapterCount = entry.data.sections.length;
+const unitLabel =
+  entry.data.category === 'comic'
+    ? totalPanels === 1
+      ? 'panel'
+      : 'panels'
+    : entry.data.category === 'illustration'
+      ? totalPanels === 1
+        ? 'plate'
+        : 'plates'
+      : totalPanels === 1
+        ? 'sheet'
+        : 'sheets';
+
+const statsLabel =
+  chapterCount > 1
+    ? `${chapterCount} chapters · ${totalPanels} ${unitLabel}`
+    : `${totalPanels} ${unitLabel}`;
+
+const introHtml = entry.data.intro ? renderSafeMarkdown(entry.data.intro) : '';
+const displayDate = formatDisplayDate(entry.data.date);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  section={sectionKey}
+  canonicalPath={`/work/${entry.id}/`}
+>
+  <section class:list={['work-header-band section-band', patternClass]}>
+    <div class="container-reading">
+      <div class="work-nav-top">
+        <a class="back-link" href={sitePath(sectionMeta.href)}>
+          <Icon name="arrow-left" size={18} />
+          <span>Back to {sectionMeta.label}</span>
+        </a>
+      </div>
+
+      <header class="work-masthead plate">
+        <CropMarks cmyk={entry.data.category === 'comic'} />
+
+        <div class="masthead-top">
+          <SectionStamp section={sectionKey} size="sm" showLabel={true} />
+          <div class="masthead-meta">
+            <time datetime={entry.data.date}>{displayDate}</time>
+            <span aria-hidden="true">·</span>
+            <span>{statsLabel}</span>
+          </div>
+        </div>
+
+        {entry.data.demoPlaceholder && (
+          <p class="demo-callout">
+            <span class="badge-demo">Demo example</span>
+            <span>Synthetic placeholder content — not created by Andrew Chen.</span>
+          </p>
+        )}
+
+        <h1 class="display-title work-title">{entry.data.title}</h1>
+        <p class="work-summary">{entry.data.summary}</p>
+
+        {introHtml && (
+          <div class="work-intro prose" set:html={introHtml} />
+        )}
+      </header>
+    </div>
+  </section>
+
+  <section class="work-reader-band section-band">
+    <div class="container-reading reader-wrap">
+      <ComicReader entry={entry} />
+    </div>
+  </section>
+
+  <section class="work-colophon-band section-band">
+    <div class="container-reading colophon-stack">
+      <section class="work-credits plate" aria-labelledby="credits-heading">
+        <h2 id="credits-heading" class="credits-title sfx-kicker">
+          Credits &amp; Attribution
+        </h2>
+        <ul class="credits-list">
+          {entry.data.credits.map((credit) => (
+            <li class="credit-item">
+              <div class="credit-head">
+                <strong class="credit-name">{credit.name}</strong>
+                <span class="credit-role">{credit.role}</span>
+              </div>
+              <p class="credit-license">{credit.license}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {(prevEntry || nextEntry) && (
+        <nav class="work-pager" aria-label="Adjacent works">
+          {prevEntry ? (
+            <a class="btn pager-link pager-link--prev" href={sitePath(`/work/${prevEntry.id}/`)}>
+              <span class="pager-dir">
+                <Icon name="arrow-left" size={18} />
+                <span>Previous work</span>
+              </span>
+              <span class="pager-title">{prevEntry.data.title}</span>
+            </a>
+          ) : (
+            <span class="pager-spacer" aria-hidden="true" />
+          )}
+
+          {nextEntry ? (
+            <a class="btn pager-link pager-link--next" href={sitePath(`/work/${nextEntry.id}/`)}>
+              <span class="pager-dir">
+                <span>Next work</span>
+                <Icon name="arrow-right" size={18} />
+              </span>
+              <span class="pager-title">{nextEntry.data.title}</span>
+            </a>
+          ) : (
+            <span class="pager-spacer" aria-hidden="true" />
+          )}
+        </nav>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .work-header-band {
+    padding-block: 1.5rem 2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .work-nav-top {
+    margin-bottom: 1rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 650;
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+
+  .back-link:hover {
+    border-color: var(--accent);
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+
+  .back-link:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+
+  .work-masthead {
+    position: relative;
+    padding: 1.35rem 1.2rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .masthead-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .masthead-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-callout {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--paper-2);
+    border: 1.5px dashed var(--accent);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .work-title {
+    margin: 0;
+    font-size: clamp(2rem, 8vw, 3.35rem);
+    line-height: 0.98;
+    overflow-wrap: break-word;
+  }
+
+  .work-summary {
+    margin: 0;
+    font-size: clamp(1rem, 2.6vw, 1.15rem);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .work-intro {
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--line);
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .work-intro :global(p) {
+    margin: 0;
+  }
+
+  .work-reader-band {
+    padding-block: 2.25rem 3rem;
+  }
+
+  .reader-wrap {
+    padding-inline: 0.75rem;
+  }
+
+  .work-colophon-band {
+    padding-block: 0 3.5rem;
+  }
+
+  .colophon-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .work-credits {
+    padding: 1.25rem;
+    background: var(--paper-2);
+    border: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .credits-title {
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .credits-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .credit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .credit-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .credit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.6rem;
+  }
+
+  .credit-name {
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .credit-role {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .credit-license {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .work-pager {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    min-height: 44px;
+    padding: 0.95rem 1rem;
+    text-align: left;
+    text-decoration: none;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .pager-link--next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pager-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .pager-title {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 640px) {
+    .work-header-band {
+      padding-block: 2rem 2.75rem;
+    }
+
+    .work-masthead {
+      padding: 2rem;
+      gap: 1.1rem;
+    }
+
+    .reader-wrap {
+      padding-inline: 1rem;
+    }
+
+    .work-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-link {
+      transition: none;
+    }
+  }
+</style>

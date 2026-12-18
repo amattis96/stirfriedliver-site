@@ -1,0 +1,238 @@
+/*
+ * Print textures, halftones, crop marks, and CMYK registration bar
+ * Refined density so artwork always breathes.
+ */
+
+/* Subtle full-page paper grain overlay */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Home — Ben-day pop halftone dots */
+.pattern-ben-day {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--accent-fill) 32%, transparent) 1.5px, transparent 1.5px),
+    radial-gradient(color-mix(in srgb, var(--accent-fill) 18%, transparent) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+/* Comics — Fine manga screentone dots */
+.pattern-fine-dots {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--accent-fill) 24%, transparent) 1.1px,
+    transparent 1.1px
+  );
+  background-size: 8px 8px;
+}
+
+/* Illustrations — Screenprint diagonal hatch */
+.pattern-diag-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent-fill) 13%, transparent) 0,
+    color-mix(in srgb, var(--accent-fill) 13%, transparent) 2px,
+    transparent 2px,
+    transparent 12px
+  );
+}
+
+/* Sketchbook — Non-photo blue pencil graph grid */
+.pattern-blue-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--pencil) 24%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--pencil) 24%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Journal — Soft ochre watercolor wash */
+.pattern-watercolor {
+  background-image:
+    radial-gradient(ellipse 68% 60% at 15% 20%, color-mix(in srgb, var(--accent-fill) 18%, transparent), transparent 72%),
+    radial-gradient(ellipse 55% 65% at 88% 82%, color-mix(in srgb, var(--accent-fill) 14%, transparent), transparent 70%);
+}
+
+/* About — Lianhuanhua comic panel ruling */
+.pattern-panel-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--accent-fill) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent-fill) 15%, transparent) 1px, transparent 1px);
+  background-size: 36px 28px;
+}
+
+/* Contact — Risograph horizontal postcard stripes */
+.pattern-riso-stripes {
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--accent-fill) 13%, transparent) 0,
+    color-mix(in srgb, var(--accent-fill) 13%, transparent) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+}
+
+/* Registration crop marks */
+.crop-marks {
+  position: relative;
+}
+
+.crop-mark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  color: var(--ink);
+  opacity: 0.45;
+  z-index: 2;
+}
+
+.crop-mark::before,
+.crop-mark::after {
+  content: '';
+  position: absolute;
+  background-color: currentColor;
+}
+
+.crop-mark--tl {
+  top: -6px;
+  left: -6px;
+}
+.crop-mark--tl::before {
+  top: 5px;
+  left: 0;
+  width: 12px;
+  height: 1px;
+}
+.crop-mark--tl::after {
+  top: 0;
+  left: 5px;
+  width: 1px;
+  height: 12px;
+}
+
+.crop-mark--tr {
+  top: -6px;
+  right: -6px;
+}
+.crop-mark--tr::before {
+  top: 5px;
+  right: 0;
+  width: 12px;
+  height: 1px;
+}
+.crop-mark--tr::after {
+  top: 0;
+  right: 5px;
+  width: 1px;
+  height: 12px;
+}
+
+.crop-mark--bl {
+  bottom: -6px;
+  left: -6px;
+}
+.crop-mark--bl::before {
+  bottom: 5px;
+  left: 0;
+  width: 12px;
+  height: 1px;
+}
+.crop-mark--bl::after {
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  height: 12px;
+}
+
+.crop-mark--br {
+  bottom: -6px;
+  right: -6px;
+}
+.crop-mark--br::before {
+  bottom: 5px;
+  right: 0;
+  width: 12px;
+  height: 1px;
+}
+.crop-mark--br::after {
+  bottom: 0;
+  right: 5px;
+  width: 1px;
+  height: 12px;
+}
+
+/* CMYK print registration bar */
+.cmyk-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: middle;
+}
+
+.cmyk-bar__swatch {
+  display: block;
+  width: 1.15rem;
+  height: 0.45rem;
+  border: 1px solid var(--line);
+}
+
+.cmyk-bar__swatch--c {
+  background-color: var(--cmyk-c);
+}
+.cmyk-bar__swatch--m {
+  background-color: var(--cmyk-m);
+}
+.cmyk-bar__swatch--y {
+  background-color: var(--cmyk-y);
+}
+.cmyk-bar__swatch--k {
+  background-color: var(--cmyk-k);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .pattern-scroll {
+      animation: halftone-drift linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes halftone-drift {
+      from {
+        background-position-y: 0px;
+      }
+      to {
+        background-position-y: 48px;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pattern-scroll {
+    animation: pattern-density-shift 1.2s ease both;
+  }
+
+  @keyframes pattern-density-shift {
+    from {
+      opacity: 0.72;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .paper-grain {
+    display: none;
+  }
+  .crop-mark {
+    opacity: 1;
+  }
+}

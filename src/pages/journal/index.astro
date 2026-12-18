@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionStamp from '../../components/SectionStamp.astro';
+import CropMarks from '../../components/CropMarks.astro';
+import MediaImage from '../../components/MediaImage.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { getAllJournal, formatDisplayDate } from '../../data/content';
+import { sitePath } from '../../lib/urls';
+import { deriveSummary } from '../../lib/markdown';
+
+const entries = await getAllJournal();
+---
+
+<BaseLayout
+  title="Journal"
+  description="Travel-notebook field notes, sketches, and updates in the Stir Fried Liver demo portfolio."
+  section="journal"
+  canonicalPath="/journal/"
+>
+  <section class="journal-hero pattern-watercolor">
+    <div class="container">
+      <div class="journal-hero-plate plate">
+        <CropMarks />
+        <div class="journal-hero-meta">
+          <SectionStamp section="journal" size="md" showLabel={true} />
+          <span class="sfx-kicker">CARNET DE VOYAGE</span>
+        </div>
+        <h1 class="display-title journal-title">Journal</h1>
+        <p class="journal-lead">
+          Short field notes, travel sketches, and studio dispatches arranged newest first.
+          Entries published through Pages CMS appear right at the top of this page.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="container">
+      {entries.length > 0 ? (
+        <ul class="journal-list" role="list">
+          {entries.map((entry, index) => {
+            const summary = entry.data.summary?.trim() || deriveSummary(entry.data.body);
+            const href = sitePath(`/journal/${entry.id}/`);
+            return (
+              <li class="journal-item">
+                <article class="journal-card plate">
+                  <a href={href} class="journal-card-media" aria-label={`Read ${entry.data.title}`}>
+                    <MediaImage
+                      src={entry.data.image}
+                      alt={entry.data.imageAlt}
+                      sizes="(max-width: 767px) 92vw, 360px"
+                      eager={index === 0}
+                      class="journal-card-img"
+                    />
+                  </a>
+
+                  <div class="journal-card-body">
+                    <div class="journal-card-meta">
+                      <time datetime={entry.data.date}>
+                        {formatDisplayDate(entry.data.date)}
+                      </time>
+                      {entry.data.category && (
+                        <span class="journal-category">{entry.data.category}</span>
+                      )}
+                      {entry.data.demoPlaceholder && (
+                        <span class="badge-demo">Demo example</span>
+                      )}
+                    </div>
+
+                    <h2 class="journal-card-title">
+                      <a href={href}>{entry.data.title}</a>
+                    </h2>
+
+                    {summary && <p class="journal-card-summary">{summary}</p>}
+
+                    <div class="journal-card-footer">
+                      <a href={href} class="btn btn-accent journal-read-btn">
+                        <span>Read note</span>
+                        <Icon name="arrow-right" size={16} />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div class="plate journal-empty">
+          <CropMarks />
+          <h2 class="journal-empty-title">No entries yet</h2>
+          <p>
+            This notebook is ready for its first note. When a journal entry is published via Pages CMS, it will show up here automatically.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .journal-hero {
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .journal-hero-plate {
+    position: relative;
+    background: var(--paper);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  .journal-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journal-title {
+    margin: 0;
+    font-size: clamp(2.25rem, 7vw, 4.2rem);
+    line-height: 0.96;
+  }
+
+  .journal-lead {
+    margin: 0.85rem 0 0;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  .journal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .journal-card {
+    display: grid;
+    gap: 1.15rem;
+    background: var(--paper);
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  @media (min-width: 720px) {
+    .journal-card {
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: center;
+    }
+  }
+
+  .journal-card-media {
+    display: block;
+    border: 2px solid var(--ink);
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+
+  :global(.journal-card-img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .journal-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .journal-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .journal-category {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .journal-card-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+    line-height: 1.15;
+  }
+
+  .journal-card-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .journal-card-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .journal-card-summary {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--ink);
+    max-width: 58ch;
+  }
+
+  .journal-card-footer {
+    margin-top: 0.35rem;
+  }
+
+  .journal-read-btn {
+    width: fit-content;
+  }
+
+  .journal-empty {
+    position: relative;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--paper-2);
+  }
+
+  .journal-empty-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+  }
+
+  .journal-empty p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 56ch;
+    line-height: 1.6;
+  }
+</style>

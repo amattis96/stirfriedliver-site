@@ -1,0 +1,241 @@
+/*
+ * "Passaporto di tavola" design tokens
+ * Source of truth: docs/DESIGN_SYSTEM.md §2 & §3
+ */
+
+:root {
+  /* Fonts */
+  --font-sans: 'Bricolage Grotesque Variable', system-ui, -apple-system, sans-serif;
+  --font-sfx: 'Anybody Variable', sans-serif;
+  --font-zh-display: 'Smiley Sans', 'Noto Sans SC', sans-serif;
+  --font-zh-body: 'LXGW WenKai', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', serif;
+
+  /* Neutrals — Light ("carta") */
+  --paper: #F6F2EA;
+  --paper-2: #EDE7DA;
+  --ink: #121317;
+  --muted: #5E5A52;
+  --line: rgba(18, 19, 23, 0.18);
+  --pencil: #6FC3DF;
+
+  /* Semantic print ink accents for registration bars */
+  --cmyk-c: #00AEEF;
+  --cmyk-m: #EC008C;
+  --cmyk-y: #FFF200;
+  --cmyk-k: #121317;
+
+  /* Default section accent (home) */
+  --accent: #806200;
+  --accent-fill: #F2C230;
+  --accent-on-fill: #121317;
+
+  /* Tactile print surfaces & borders */
+  --border-width: 2px;
+  --shadow-offset: 4px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Radii & rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --header-height: 4rem;
+  --container-max: 1080px;
+  --container-reading: 760px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='light'] {
+  --paper: #F6F2EA;
+  --paper-2: #EDE7DA;
+  --ink: #121317;
+  --muted: #5E5A52;
+  --line: rgba(18, 19, 23, 0.18);
+  --pencil: #6FC3DF;
+  --cmyk-k: #121317;
+  color-scheme: light;
+}
+
+/* Dark theme ("tavola notturna") — artwork images are never filtered or inverted */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #121317;
+    --paper-2: #1C1E24;
+    --ink: #F1ECE2;
+    --muted: #A8A397;
+    --line: rgba(241, 236, 226, 0.18);
+    --pencil: #6FC3DF;
+    --cmyk-k: #F1ECE2;
+    --accent: #F2C94C;
+    --accent-fill: #F2C94C;
+    --accent-on-fill: #121317;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #121317;
+  --paper-2: #1C1E24;
+  --ink: #F1ECE2;
+  --muted: #A8A397;
+  --line: rgba(241, 236, 226, 0.18);
+  --pencil: #6FC3DF;
+  --cmyk-k: #F1ECE2;
+  --accent: #F2C94C;
+  --accent-fill: #F2C94C;
+  --accent-on-fill: #121317;
+  color-scheme: dark;
+}
+
+/*
+ * Per-section accents (WCAG AA contrast verified against --paper in DESIGN_SYSTEM.md §2.2)
+ * Scoped on [data-section] so both <html data-section="..."> and nested stamps/cards work.
+ */
+[data-section='home'] {
+  --accent: #806200;
+  --accent-fill: #F2C230;
+  --accent-on-fill: #121317;
+}
+
+[data-section='comics'] {
+  --accent: #3D4FC4;
+  --accent-fill: #596BE0;
+  --accent-on-fill: #FFFFFF;
+}
+
+[data-section='illustrations'] {
+  --accent: #B8321F;
+  --accent-fill: #D9462F;
+  --accent-on-fill: #FFFFFF;
+}
+
+[data-section='sketchbook'] {
+  --accent: #1F6E8C;
+  --accent-fill: #8FD3EA;
+  --accent-on-fill: #121317;
+}
+
+[data-section='journal'] {
+  --accent: #8C5A1E;
+  --accent-fill: #D4964B;
+  --accent-on-fill: #121317;
+}
+
+[data-section='about'] {
+  --accent: #22775A;
+  --accent-fill: #47A885;
+  --accent-on-fill: #121317;
+}
+
+[data-section='contact'] {
+  --accent: #C42D63;
+  --accent-fill: #E85489;
+  --accent-on-fill: #121317;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-section='home'],
+  :root:not([data-theme='light']) [data-section='home'] {
+    --accent: #F2C94C;
+    --accent-fill: #F2C94C;
+    --accent-on-fill: #121317;
+  }
+
+  :root:not([data-theme='light'])[data-section='comics'],
+  :root:not([data-theme='light']) [data-section='comics'] {
+    --accent: #9AA6FF;
+    --accent-fill: #9AA6FF;
+    --accent-on-fill: #121317;
+  }
+
+  :root:not([data-theme='light'])[data-section='illustrations'],
+  :root:not([data-theme='light']) [data-section='illustrations'] {
+    --accent: #FF7A66;
+    --accent-fill: #FF7A66;
+    --accent-on-fill: #121317;
+  }
+
+  :root:not([data-theme='light'])[data-section='sketchbook'],
+  :root:not([data-theme='light']) [data-section='sketchbook'] {
+    --accent: #8FD6EE;
+    --accent-fill: #8FD6EE;
+    --accent-on-fill: #121317;
+  }
+
+  :root:not([data-theme='light'])[data-section='journal'],
+  :root:not([data-theme='light']) [data-section='journal'] {
+    --accent: #E0A35C;
+    --accent-fill: #E0A35C;
+    --accent-on-fill: #121317;
+  }
+
+  :root:not([data-theme='light'])[data-section='about'],
+  :root:not([data-theme='light']) [data-section='about'] {
+    --accent: #6BD3A8;
+    --accent-fill: #6BD3A8;
+    --accent-on-fill: #121317;
+  }
+
+  :root:not([data-theme='light'])[data-section='contact'],
+  :root:not([data-theme='light']) [data-section='contact'] {
+    --accent: #FF7FA8;
+    --accent-fill: #FF7FA8;
+    --accent-on-fill: #121317;
+  }
+}
+
+:root[data-theme='dark'][data-section='home'],
+:root[data-theme='dark'] [data-section='home'] {
+  --accent: #F2C94C;
+  --accent-fill: #F2C94C;
+  --accent-on-fill: #121317;
+}
+
+:root[data-theme='dark'][data-section='comics'],
+:root[data-theme='dark'] [data-section='comics'] {
+  --accent: #9AA6FF;
+  --accent-fill: #9AA6FF;
+  --accent-on-fill: #121317;
+}
+
+:root[data-theme='dark'][data-section='illustrations'],
+:root[data-theme='dark'] [data-section='illustrations'] {
+  --accent: #FF7A66;
+  --accent-fill: #FF7A66;
+  --accent-on-fill: #121317;
+}
+
+:root[data-theme='dark'][data-section='sketchbook'],
+:root[data-theme='dark'] [data-section='sketchbook'] {
+  --accent: #8FD6EE;
+  --accent-fill: #8FD6EE;
+  --accent-on-fill: #121317;
+}
+
+:root[data-theme='dark'][data-section='journal'],
+:root[data-theme='dark'] [data-section='journal'] {
+  --accent: #E0A35C;
+  --accent-fill: #E0A35C;
+  --accent-on-fill: #121317;
+}
+
+:root[data-theme='dark'][data-section='about'],
+:root[data-theme='dark'] [data-section='about'] {
+  --accent: #6BD3A8;
+  --accent-fill: #6BD3A8;
+  --accent-on-fill: #121317;
+}
+
+:root[data-theme='dark'][data-section='contact'],
+:root[data-theme='dark'] [data-section='contact'] {
+  --accent: #FF7FA8;
+  --accent-fill: #FF7FA8;
+  --accent-on-fill: #121317;
+}

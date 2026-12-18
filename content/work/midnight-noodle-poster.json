@@ -1,0 +1,35 @@
+{
+  "title": "Late Bowl Poster",
+  "summary": "Placeholder screenprint-style poster composition exploring bold vermilion ink, diagonal hatching, and a red seal.",
+  "date": "2026-12-16",
+  "category": "illustration",
+  "demoPlaceholder": true,
+  "cover": {
+    "src": "/media/demo-illu-noodle-night.webp",
+    "alt": "Screenprint-style poster showing a steaming bowl and chopsticks inside a vermilion circle."
+  },
+  "credits": [
+    {
+      "name": "Demo project placeholder",
+      "role": "illustration",
+      "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
+    }
+  ],
+  "intro": "Demonstrates how single-sheet illustrations and poster works are presented with generous margin and crisp ink borders.",
+  "sections": [
+    {
+      "heading": "Poster Study",
+      "headingZh": "海报",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/demo-illu-noodle-night.webp",
+            "alt": "Screenprint-style poster showing a steaming bowl and chopsticks inside a vermilion circle.",
+            "caption": "Demo poster plate — vermilion and ink."
+          },
+          "description": "Synthetic placeholder composition demonstrating vertical poster framing inside the Illustrations section."
+        }
+      ]
+    }
+  ]
+}

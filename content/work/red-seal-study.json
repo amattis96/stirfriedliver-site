@@ -1,0 +1,34 @@
+{
+  "title": "Moon Gate Study",
+  "summary": "Placeholder courtyard ink study combining jade hatching, heavy blacks, and a single vermilion accent.",
+  "date": "2026-12-14",
+  "category": "illustration",
+  "demoPlaceholder": true,
+  "cover": {
+    "src": "/media/demo-illu-red-seal-garden.webp",
+    "alt": "Ink illustration of bamboo leaves and a vermilion moon framed inside a circular courtyard moon gate."
+  },
+  "credits": [
+    {
+      "name": "Demo project placeholder",
+      "role": "illustration",
+      "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Ink & Vermilion",
+      "headingZh": "朱印",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/demo-illu-red-seal-garden.webp",
+            "alt": "Ink illustration of bamboo leaves and a vermilion moon framed inside a circular courtyard moon gate.",
+            "caption": "Demo study plate — jade hatch and moon gate."
+          },
+          "description": "Synthetic placeholder artwork showing how contrasting illustration palettes sit on neutral paper."
+        }
+      ]
+    }
+  ]
+}

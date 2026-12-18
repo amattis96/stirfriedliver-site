@@ -1,0 +1,381 @@
+---
+import { PRIMARY_NAV, SECTIONS, site, type SectionKey } from '../data/site';
+import { sitePath } from '../lib/urls';
+import SectionStamp from './SectionStamp.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentSection: SectionKey;
+}
+
+const { currentSection } = Astro.props;
+const workSections = [SECTIONS.comics, SECTIONS.illustrations, SECTIONS.sketchbook];
+const otherSections = [SECTIONS.journal, SECTIONS.about, SECTIONS.contact];
+---
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a
+      href={sitePath('/')}
+      class="brand-link"
+      aria-current={currentSection === 'home' ? 'page' : undefined}
+    >
+      <span class="brand-link__stamp zh-display" lang="zh-Hans" aria-hidden="true">
+        {SECTIONS.home.stamp}
+      </span>
+      <span class="brand-link__text">{site.name}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <ul class="desktop-nav__list">
+        {PRIMARY_NAV.map((item) => {
+          const active = currentSection === item.key;
+          return (
+            <li>
+              <a
+                href={sitePath(item.href)}
+                class:list={['nav-link', { 'is-active': active }]}
+                data-section={item.key}
+                aria-current={active ? 'page' : undefined}
+              >
+                <SectionStamp section={item.key} size="sm" showLabel={true} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    <div class="site-header__controls">
+      <ThemeToggle />
+
+      <!-- Mobile menu uses native <details>/<summary> so navigation works without JavaScript -->
+      <details class="mobile-menu">
+        <summary class="mobile-menu__trigger" aria-label="Toggle navigation menu">
+          <span class="mobile-menu__icon mobile-menu__icon--open" aria-hidden="true">
+            <Icon name="menu" size={20} />
+          </span>
+          <span class="mobile-menu__icon mobile-menu__icon--close" aria-hidden="true">
+            <Icon name="close" size={20} />
+          </span>
+          <span class="mobile-menu__text">Menu</span>
+        </summary>
+
+        <nav class="mobile-menu__panel" aria-label="Mobile navigation">
+          <ul class="mobile-menu__list">
+            <li>
+              <a
+                href={sitePath(SECTIONS.home.href)}
+                class:list={['mobile-menu__link', { 'is-active': currentSection === 'home' }]}
+                data-section="home"
+                aria-current={currentSection === 'home' ? 'page' : undefined}
+              >
+                <SectionStamp section="home" size="sm" />
+              </a>
+            </li>
+
+            <li class="mobile-menu__group">
+              <span class="mobile-menu__group-label">Work</span>
+              <ul class="mobile-menu__sublist">
+                {workSections.map((item) => {
+                  const active = currentSection === item.key;
+                  return (
+                    <li>
+                      <a
+                        href={sitePath(item.href)}
+                        class:list={['mobile-menu__link', { 'is-active': active }]}
+                        data-section={item.key}
+                        aria-current={active ? 'page' : undefined}
+                      >
+                        <SectionStamp section={item.key} size="sm" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+
+            {otherSections.map((item) => {
+              const active = currentSection === item.key;
+              return (
+                <li>
+                  <a
+                    href={sitePath(item.href)}
+                    class:list={['mobile-menu__link', { 'is-active': active }]}
+                    data-section={item.key}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <SectionStamp section={item.key} size="sm" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background-color: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .site-header__inner {
+    min-height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    text-decoration: none;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .brand-link__stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    font-family: var(--font-zh-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--accent-on-fill);
+    background-color: var(--accent-fill);
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    transform: rotate(-6deg);
+    box-shadow: 2px 2px 0 var(--ink);
+    flex-shrink: 0;
+  }
+
+  .brand-link__text {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 36, 'wdth' 85;
+    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .site-header__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  /* Desktop horizontal navigation */
+  .desktop-nav {
+    display: none;
+  }
+
+  .desktop-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.3rem 0.55rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .nav-link:hover {
+    background-color: var(--paper-2);
+    border-color: var(--line);
+    text-decoration: none;
+  }
+
+  .nav-link.is-active {
+    background-color: var(--paper-2);
+    border-color: var(--accent);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+
+  /* Mobile <details> drawer */
+  .mobile-menu {
+    position: relative;
+  }
+
+  .mobile-menu__trigger {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.4rem 0.65rem;
+    background-color: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: 2px 2px 0 var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .mobile-menu__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-menu__icon {
+    display: inline-flex;
+    line-height: 0;
+  }
+
+  .mobile-menu__icon--close {
+    display: none;
+  }
+
+  .mobile-menu[open] .mobile-menu__icon--open {
+    display: none;
+  }
+
+  .mobile-menu[open] .mobile-menu__icon--close {
+    display: inline-flex;
+  }
+
+  .mobile-menu[open] .mobile-menu__trigger {
+    background-color: var(--paper-2);
+  }
+
+  .mobile-menu__text {
+    display: none;
+  }
+
+  @media (min-width: 420px) {
+    .mobile-menu__text {
+      display: inline;
+    }
+  }
+
+  .mobile-menu__panel {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: calc(var(--header-height) + 0.5rem);
+    max-height: calc(100svh - var(--header-height) - 1.5rem);
+    overflow-y: auto;
+    background-color: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 0.75rem;
+    z-index: 80;
+  }
+
+  .mobile-menu__list,
+  .mobile-menu__sublist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-menu__list {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .mobile-menu__group {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding-block: 0.5rem;
+    margin-block: 0.2rem;
+  }
+
+  .mobile-menu__group-label {
+    display: block;
+    font-family: var(--font-sfx);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.15rem 0.5rem 0.35rem;
+  }
+
+  .mobile-menu__sublist {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 0.5rem;
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .mobile-menu__link:hover {
+    background-color: var(--paper-2);
+    text-decoration: none;
+  }
+
+  .mobile-menu__link.is-active {
+    background-color: var(--paper-2);
+    border-color: var(--accent);
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+
+  /* Switch to inline horizontal nav on wider viewports */
+  @media (min-width: 1020px) {
+    .desktop-nav {
+      display: block;
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .site-header {
+      background-color: Canvas;
+    }
+    .brand-link__stamp,
+    .mobile-menu__trigger,
+    .mobile-menu__panel,
+    .nav-link.is-active,
+    .mobile-menu__link.is-active {
+      box-shadow: none;
+      border-color: CanvasText;
+    }
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+import { PRIMARY_NAV, SECTIONS, site } from '../data/site';
+import { sitePath } from '../lib/urls';
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__top">
+      <div class="site-footer__colophon">
+        <span class="cmyk-bar" aria-hidden="true">
+          <span class="cmyk-bar__swatch cmyk-bar__swatch--c"></span>
+          <span class="cmyk-bar__swatch cmyk-bar__swatch--m"></span>
+          <span class="cmyk-bar__swatch cmyk-bar__swatch--y"></span>
+          <span class="cmyk-bar__swatch cmyk-bar__swatch--k"></span>
+        </span>
+        <p class="site-footer__brand">
+          <strong>{site.name}</strong>
+          <span class="muted"> · {site.author}</span>
+        </p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Footer navigation">
+        <ul>
+          <li>
+            <a href={sitePath(SECTIONS.home.href)}>{SECTIONS.home.label}</a>
+          </li>
+          {PRIMARY_NAV.map((item) => (
+            <li>
+              <a href={sitePath(item.href)}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__notice">
+        <span class="badge-demo">Preview Demo</span>
+        <span>{site.demoNotice}</span>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    border-top: 2px solid var(--ink);
+    background-color: var(--paper-2);
+    padding-block: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .site-footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-footer__colophon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .site-footer__brand {
+    font-size: 0.95rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .site-footer__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-color: var(--line);
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .site-footer__notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+</style>

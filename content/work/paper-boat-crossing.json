@@ -1,0 +1,83 @@
+{
+  "title": "Paper Boat Crossing",
+  "summary": "A six-panel demo comic following a folded paper boat from a quiet riverbank out toward the harbor lights.",
+  "date": "2026-12-18",
+  "category": "comic",
+  "demoPlaceholder": true,
+  "cover": {
+    "src": "/media/demo-comic-cover.webp",
+    "alt": "Illustrated cover showing a folded white paper boat floating beneath a bright moon on indigo water."
+  },
+  "credits": [
+    {
+      "name": "Demo project placeholder",
+      "role": "illustration & text",
+      "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
+    }
+  ],
+  "intro": "A short sequential reading demo designed for mobile screens. Scroll down to read panel by panel; expand any panel's **Transcript & notes** drawer to see how accessible dialogue descriptions work.",
+  "sections": [
+    {
+      "heading": "I. Departure",
+      "headingZh": "出发",
+      "text": "Early morning at the edge of the river, before the first ferry wakes the water.",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/demo-comic-01.webp",
+            "alt": "A small paper boat rests on a wet riverbank beside tall reeds under light morning rain.",
+            "caption": "Panel 1 — The wet bank."
+          },
+          "description": "Caption box: \"Before dawn, someone leaves a folded boat on the wet bank.\" The river is still and pale indigo."
+        },
+        {
+          "image": {
+            "src": "/media/demo-comic-02.webp",
+            "alt": "The paper boat surges into blue water with dynamic speed lines and a large yellow SPLASH sound effect.",
+            "caption": "Panel 2 — Catching the current."
+          },
+          "description": "Sound effect: \"SPLASH!\" Speed lines carry the boat rightward across the current."
+        },
+        {
+          "image": {
+            "src": "/media/demo-comic-03.webp",
+            "alt": "Seen from inside a dark stone bridge arch, the paper boat floats toward bright halftone daylight.",
+            "caption": "Panel 3 — Beneath the stone arch."
+          },
+          "description": "Caption box: \"Under the stone arch, the city falls quiet enough to hear the tide.\""
+        }
+      ]
+    },
+    {
+      "heading": "II. Harbor Light",
+      "headingZh": "港灯",
+      "text": "The river widens into the harbor as evening lanterns switch on along the pier.",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/demo-comic-04.webp",
+            "alt": "The paper boat sails past distant harbor cranes silhouetted against a large vermilion sun.",
+            "caption": "Panel 4 — Harbor horizon."
+          },
+          "description": "Caption box: \"Harbor lights open ahead.\" Cranes frame the horizon above dark blue water."
+        },
+        {
+          "image": {
+            "src": "/media/demo-comic-05.webp",
+            "alt": "A two-beat panel pairing a close-up of the boat prow near a glowing lantern with a dialogue balloon.",
+            "caption": "Panel 5 — Ferry wake."
+          },
+          "description": "Speech bubble: \"Wait for the ferry wake — it carries paper farthest.\""
+        },
+        {
+          "image": {
+            "src": "/media/demo-comic-06.webp",
+            "alt": "A tiny paper boat drifts on calm morning water beneath a golden sun with a red END stamp.",
+            "caption": "Panel 6 — Quiet release."
+          },
+          "description": "Final panel marked with a vermilion stamp reading \"END · 完\". No dialogue."
+        }
+      ]
+    }
+  ]
+}

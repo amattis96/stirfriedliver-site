@@ -1,0 +1,33 @@
+{
+  "name": "stirfriedliver-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run prepare:media && astro dev",
+    "validate": "tsx scripts/validate-content.ts",
+    "prepare:media": "tsx scripts/prepare-media.ts",
+    "build": "npm run validate && npm run prepare:media && astro check && astro build",
+    "preview": "astro preview",
+    "generate:demo-art": "tsx scripts/generate-demo-art.ts"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@fontsource-variable/anybody": "^5.2.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource/lxgw-wenkai": "^5.2.0",
+    "@fontsource/smiley-sans": "^5.2.0",
+    "astro": "^5.13.0",
+    "marked": "^16.2.0",
+    "sharp": "^0.34.3",
+    "typescript": "^5.9.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.4"
+  }
+}

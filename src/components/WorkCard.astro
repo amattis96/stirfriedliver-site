@@ -1,0 +1,168 @@
+---
+import { formatDisplayDate, type WorkDoc } from '../data/content';
+import type { SectionKey } from '../data/site';
+import { sitePath } from '../lib/urls';
+import MediaImage from './MediaImage.astro';
+import SectionStamp from './SectionStamp.astro';
+
+interface Props {
+  entry: WorkDoc;
+  eager?: boolean;
+}
+
+const { entry, eager = false } = Astro.props;
+
+const CATEGORY_TO_SECTION: Record<WorkDoc['data']['category'], SectionKey> = {
+  comic: 'comics',
+  illustration: 'illustrations',
+  sketchbook: 'sketchbook',
+};
+
+const cardSection = CATEGORY_TO_SECTION[entry.data.category];
+const href = sitePath(`/work/${entry.id}/`);
+const displayDate = formatDisplayDate(entry.data.date);
+---
+
+<article class="work-card" data-section={cardSection}>
+  <a href={href} class="work-card__link">
+    <div class="work-card__media">
+      <MediaImage
+        src={entry.data.cover.src}
+        alt={entry.data.cover.alt}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
+        eager={eager}
+        class="work-card__img"
+      />
+      {entry.data.demoPlaceholder && (
+        <span class="badge-demo work-card__demo">Demo example</span>
+      )}
+    </div>
+
+    <div class="work-card__body">
+      <div class="work-card__meta">
+        <SectionStamp section={cardSection} size="sm" />
+        <time datetime={entry.data.date} class="work-card__date muted">
+          {displayDate}
+        </time>
+      </div>
+
+      <h3 class="work-card__title">{entry.data.title}</h3>
+      <p class="work-card__summary">{entry.data.summary}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .work-card {
+    background-color: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--accent);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+    display: flex;
+    height: 100%;
+  }
+
+  .work-card__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .work-card__link:hover {
+    text-decoration: none;
+  }
+
+  .work-card__media {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--paper-2);
+    border-bottom: 2px solid var(--ink);
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .work-card__media :global(.work-card__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: var(--paper-2);
+    padding: 0.35rem;
+  }
+
+  .work-card__demo {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+
+  .work-card__body {
+    padding: 1rem 1.1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1 1 auto;
+  }
+
+  .work-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .work-card__date {
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .work-card__title {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 88;
+    font-size: 1.2rem;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .work-card__summary {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .work-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--accent);
+    }
+
+    .work-card:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-card {
+      transition: background-color 150ms ease;
+    }
+
+    .work-card:hover {
+      background-color: var(--paper-2);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .work-card {
+      box-shadow: none;
+      border-color: CanvasText;
+    }
+  }
+</style>

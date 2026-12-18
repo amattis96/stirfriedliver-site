@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CropMarks from '../components/CropMarks.astro';
+import SectionStamp from '../components/SectionStamp.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { sitePath } from '../lib/urls';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page could not be found in the Stir Fried Liver demo portfolio."
+  section="home"
+  canonicalPath="/404.html"
+>
+  <section class="section-band not-found-band pattern-ben-day">
+    <div class="container-reading">
+      <div class="plate not-found-plate">
+        <CropMarks cmyk={true} />
+
+        <div class="not-found-head">
+          <SectionStamp section="home" size="sm" showLabel={true} />
+          <span class="sfx-kicker">PANEL MISSING</span>
+        </div>
+
+        <p class="display-title not-found-code" aria-hidden="true">404</p>
+        <h1 class="not-found-title">This page isn’t in the notebook.</h1>
+        <p class="not-found-copy">
+          The link you followed may have moved or does not exist in this preview edition of {site.name}.
+        </p>
+
+        <div class="not-found-actions">
+          <a href={sitePath('/')} class="btn btn-accent">
+            <Icon name="arrow-left" size={18} />
+            <span>Back to Home</span>
+          </a>
+          <a href={sitePath('/work/')} class="btn">
+            <span>Browse Work</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-band {
+    padding-block: clamp(2.5rem, 8vw, 5rem);
+  }
+
+  .not-found-plate {
+    position: relative;
+    background: var(--paper);
+    padding: clamp(1.5rem, 5vw, 3rem);
+    text-align: left;
+  }
+
+  .not-found-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .not-found-code {
+    margin: 0;
+    font-size: clamp(3.5rem, 15vw, 6.5rem);
+    line-height: 0.9;
+    color: var(--accent);
+  }
+
+  .not-found-title {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.45rem, 4vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .not-found-copy {
+    margin: 0.75rem 0 0;
+    max-width: 48ch;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+</style>

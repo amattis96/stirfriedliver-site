@@ -1,0 +1,34 @@
+---
+import { getMediaProps } from '../lib/media';
+
+interface Props {
+  src: string;
+  alt: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes = '(max-width: 768px) 100vw, 800px',
+  eager = false,
+  class: className,
+} = Astro.props;
+
+const media = getMediaProps(src);
+---
+
+<img
+  src={media.src}
+  srcset={media.srcset}
+  sizes={media.srcset ? sizes : undefined}
+  width={media.width}
+  height={media.height}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding="async"
+  class:list={['artwork-media', className]}
+/>

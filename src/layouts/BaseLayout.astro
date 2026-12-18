@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource/smiley-sans/chinese-simplified-400-italic.css';
+import '../styles/tokens.css';
+import '../styles/patterns.css';
+import '../styles/global.css';
+
+import { site, type SectionKey } from '../data/site';
+import { absoluteSiteUrl, sitePath } from '../lib/urls';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  section: SectionKey;
+  canonicalPath: string;
+}
+
+const {
+  title,
+  description = site.homeIntro,
+  section,
+  canonicalPath,
+} = Astro.props;
+
+const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
+const canonicalUrl = absoluteSiteUrl(canonicalPath);
+const faviconUrl = sitePath('/site/favicon.svg');
+---
+
+<!doctype html>
+<html lang={site.language} data-section={section}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={faviconUrl} />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('sfl-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          } else {
+            document.documentElement.dataset.theme = 'system';
+          }
+        } catch {
+          document.documentElement.dataset.theme = 'system';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="paper-grain" aria-hidden="true"></div>
+    <SiteHeader currentSection={section} />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
