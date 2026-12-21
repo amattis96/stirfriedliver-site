@@ -1,0 +1,54 @@
+{
+  "title": "Boyfriend",
+  "summary": "Unrequited love.",
+  "order": 2,
+  "category": "comic",
+  "cover": {
+    "src": "/media/boyfriend-01.webp",
+    "alt": "A grey-haired man in a blue shirt opens a hospital room door and says \"Claude, you-\". The red-haired man in the bed says he is doing good, then asks \"Who are you?\""
+  },
+  "credits": [
+    {
+      "name": "Andrew Chen",
+      "role": "comic",
+      "license": "© 2026 StirFriedLiver. All rights reserved."
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Boyfriend",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/boyfriend-01.webp",
+            "alt": "A grey-haired man in a blue shirt opens a hospital room door and says \"Claude, you-\". The red-haired man in the bed says he is doing good, then asks \"Who are you?\""
+          }
+        },
+        {
+          "image": {
+            "src": "/media/boyfriend-02.webp",
+            "alt": "\"So the memory loss is true...\" The visitor pulls up a chair beside the bed and says \"I'm Lincoln. Your boyfriend.\" Claude stares at him."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/boyfriend-03.webp",
+            "alt": "Claude is stunned: \"I was gay? And I still am?!\" Lincoln is hurt. Claude covers his face and apologises: everything is new to him and he is still trying to adjust. \"We must have shared many beautiful moments together-\""
+          }
+        },
+        {
+          "image": {
+            "src": "/media/boyfriend-04.webp",
+            "alt": "Claude promises to think of the moments he has forgotten and to make new memories together. \"...No, you won't,\" says Lincoln, close to tears. \"You are not gay! And you will never be!\" He asks how Claude could even believe the word boyfriend."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/boyfriend-05.webp",
+            "alt": "Lincoln says he was kidding and that he is nothing to Claude. \"Goodbye.\" In tears he thinks \"Stop being kind to me, Claude, please...\" and walks away down the hospital corridor while Claude calls his name."
+          }
+        }
+      ]
+    }
+  ]
+}

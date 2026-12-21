@@ -1,0 +1,96 @@
+{
+  "title": "Illustrations",
+  "summary": "Over the years, I have created illustrations for personal projects, commissions, and fan art. Rather than following a fixed style, I adapt my illustrations to the needs of each project. I aim to tell a story through my work.",
+  "order": 5,
+  "category": "illustration",
+  "cover": {
+    "src": "/media/illustration-01.webp",
+    "alt": "A black cat crouches on an autumn path at the edge of a wood, among orange leaves, with golden light between the trunks."
+  },
+  "credits": [
+    {
+      "name": "Andrew Chen",
+      "role": "illustration",
+      "license": "© 2026 StirFriedLiver. All rights reserved."
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Illustrations",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/illustration-01.webp",
+            "alt": "A black cat crouches on an autumn path at the edge of a wood, among orange leaves, with golden light between the trunks."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-02.webp",
+            "alt": "A snowy night on a campus: a bare tree covered in lights, a red brick tower, a chapel with a clock, a goose, and two people sitting side by side under a full moon and a shooting star."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-03.webp",
+            "alt": "A woman with red eyes and long dark hair stands before a window in green light, one hand near her face and a pistol in the other, with a city of lit windows behind her."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-04.webp",
+            "alt": "A person with half black and half white hair leans in a dark room, face split by light and shadow, with city lights and towers outside."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-05.webp",
+            "alt": "A girl with very long blue hair sits on the ground in a yellow top and pink-laced sneakers, against a wire fence and a brick wall covered in posters. One reads \"Missing\", above an anatomical heart."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-06.webp",
+            "alt": "Two students in school uniform on a chequered floor under a starry sky. One, with long dark hair, leans over the other, who lies among flowers, a teapot and an open book."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-07.webp",
+            "alt": "A figure in a black cap with a huge black ponytail, seen in profile with raised arms, in flat black and dark red on a bright red ground."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-08.webp",
+            "alt": "A crowd seen from behind walks down a canyon of tall city buildings towards the light, casting long shadows, all in pale blue."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-09.webp",
+            "alt": "Close-up of Lyu Qin in flat blues: long teal hair, pale yellow eyes, looking to one side."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-10.webp",
+            "alt": "A woman with long white hair and a flower over one eye grips an ornate sword, in a white dress with black ribbons, as red petals fly past."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-11.webp",
+            "alt": "Ink painting of a young man looking up between rocky peaks at a red sun, with a classical Chinese poem in brush calligraphy above. Signed \"To Antonio\"."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/illustration-12.webp",
+            "alt": "Two squid-like teenagers with purple tentacle hair in a graffiti-covered alley. One shields the other with an umbrella from splashing ink. Subtitles read: \"What the...? I'm here to protect you!\""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -25,7 +25,7 @@ const note = (await getAllJournal())[0];
       <div class="copy">
         <span class="zh" lang="zh-Hans" aria-hidden="true">{SECTIONS.home.sign}</span>
         <h1>{site.name}</h1>
-        <p>Comics, illustrations and a travel journal by {site.author}, tossed together over high heat.</p>
+        <p>Comics, illustrations and sketches by {site.author}, tossed together over high heat.</p>
         <div class="acts">
           {comic && <a class="btn ink sq" href={sitePath(`/work/${comic.id}/`)}>Read the comic</a>}
           <a class="btn wash sq" href={sitePath('/work/')}>Browse work</a>
@@ -71,12 +71,12 @@ const note = (await getAllJournal())[0];
     <div class="wrap two">
       <section class="stack" data-section="about" aria-labelledby="door-about">
         <h2 id="door-about">Who is cooking</h2>
-        <p>A short biography will sit here once {site.author} has approved it.</p>
+        <p>{site.aboutNote}</p>
         <a class="btn wash sq" href={sitePath('/about/')}>About {site.author}</a>
       </section>
       <section class="stack" data-section="contact" aria-labelledby="door-contact">
         <h2 id="door-contact">Send a paper plane</h2>
-        <p>Letters, commissions and good recipes.</p>
+        <p>{site.contactNote}</p>
         <a class="btn wash sq" href={sitePath('/contact/')}>Get in touch</a>
       </section>
     </div>

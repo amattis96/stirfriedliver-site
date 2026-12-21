@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { entry, eager = false, level: Title = 'h2', pigment = 'work', summary = false, sizes = '(max-width: 640px) 92vw, 380px' } = Astro.props;
-const { category, cover, title, demoPlaceholder } = entry.data;
+const { category, cover, title } = entry.data;
 const room = ROOM_OF[category];
 const count = entry.data.sections.reduce((sum, s) => sum + s.pages.length, 0);
 ---
@@ -25,7 +25,7 @@ const count = entry.data.sections.reduce((sum, s) => sum + s.pages.length, 0);
   <div class="frame sq"><MediaImage src={cover.src} alt={cover.alt} sizes={sizes} eager={eager} /></div>
   <div class="text">
     <Title><a href={sitePath(`/work/${entry.id}/`)}>{title}</a></Title>
-    <p>{WORK_ROOMS[room].label}, {count} {unitOf(category, count)}{demoPlaceholder && <> <span class="badge">Demo</span></>}</p>
+    <p>{WORK_ROOMS[room].label}, {count} {unitOf(category, count)}</p>
     {summary && <p class="small">{entry.data.summary}</p>}
   </div>
 </article>

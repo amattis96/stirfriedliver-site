@@ -11,7 +11,6 @@ Questo documento integra [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md); in caso di 
 | Barra, goccia e tema | [src/components/SiteHeader.astro](../src/components/SiteHeader.astro) |
 | Vignette | [src/components/Scene.astro](../src/components/Scene.astro), maschere in `src/assets/washes/` |
 | Inchiostro in acqua | [src/lib/ink.ts](../src/lib/ink.ts), usato da [WorkCard.astro](../src/components/WorkCard.astro) |
-| Generatore delle opere segnaposto | [scripts/generate-placeholders.ts](../scripts/generate-placeholders.ts) |
 | Generatore di macchie e vignette | [scripts/generate-washes.ts](../scripts/generate-washes.ts) |
 | Controllo dei contrasti | [scripts/check-contrast.ts](../scripts/check-contrast.ts) |
 
@@ -235,7 +234,7 @@ Macchie e vignette sono **originali**, generate da codice in modo deterministico
 - **Vignette**: wok, pennello, barca, gatto, aeroplanino. Una per sezione, divisa in una maschera per macchia più china e lumi: il browser le tinge e le fonde davvero, e ogni macchia può muoversi da sola.
 - **Macchie** (WebP, solo trasparenza): una maschera colorata via CSS con il pigmento della sezione. Un file serve cinque sezioni e due temi.
 - Peso da rispettare: massimo 260 KB per l'intera vignetta d'apertura (oggi la più pesante, il wok) e 165 KB per macchia. I file valgono per entrambi i temi.
-- **Opere segnaposto** (`public/media/placeholder-*.webp`): 14 tavole a china e acquerello che sostituiscono quelle della v0.1, con testi alternativi e descrizioni riscritti.
+- **Opere segnaposto**: rimosse il 22 dicembre 2026 e sostituite dalle opere reali, vedi [MIGRATION_WIX.md](MIGRATION_WIX.md).
 - Sono segnaposto dignitosi: quando Andrew vorrà disegnare le proprie, basterà sostituire i file.
 
 ---

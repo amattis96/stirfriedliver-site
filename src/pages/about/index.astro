@@ -1,19 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaImage from '../../components/MediaImage.astro';
 import Scene from '../../components/Scene.astro';
 import { SECTIONS, site } from '../../data/site';
 import { sitePath } from '../../lib/urls';
-
-const panels = [
-  { title: 'Portrait', text: `Reserved for ${site.author}’s approved portrait or self-portrait.` },
-  { title: 'Studio and practice', text: `Reserved for ${site.author}’s own words about tools, process and themes.` },
-  { title: 'Milestones', text: 'Reserved for confirmed exhibitions, publications and collaborations.' },
-];
 ---
 
 <BaseLayout
   title="About"
-  description="Biography page of the Stir Fried Liver demo portfolio, waiting for approved text and portrait."
+  description={site.aboutNote}
   section="about"
   canonicalPath="/about/"
 >
@@ -32,31 +27,18 @@ const panels = [
     </div>
   </div>
 
-  <section class="band tint" aria-labelledby="panels">
-    <div class="wrap">
-      <h2 id="panels">Three panels, still blank</h2>
-      <ol class="panels" role="list">
-        {panels.map((p) => (
-          <li>
-            <div class="blank sq" aria-hidden="true"></div>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  {site.portrait && (
+    <section class="band tint" aria-label="Portrait">
+      <div class="wrap">
+        <div class="frame sq portrait">
+          <MediaImage src={site.portrait.src} alt={site.portrait.alt} sizes="(max-width: 560px) 92vw, 480px" />
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <style>
-  .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) clamp(20px, 4vw, 52px); padding-top: var(--s5); }
-  li { display: grid; gap: var(--s3); align-content: start; }
-  .blank { position: relative; aspect-ratio: 4/3; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); overflow: hidden; }
-  .blank::before {
-    content: ''; position: absolute; inset: 16% 18%; background: var(--pigment); mix-blend-mode: var(--glazing); opacity: .6;
-    -webkit-mask: url('../../assets/washes/wash-a.webp') center/100% 100%; mask: url('../../assets/washes/wash-a.webp') center/100% 100%;
-  }
-  li:nth-child(2) .blank::before { transform: scaleX(-1); inset: 22% 10%; }
-  li:nth-child(3) .blank::before { transform: rotate(180deg); inset: 12% 26%; }
-  @media (max-width: 51.25em) { .panels { grid-template-columns: minmax(0, 1fr); } }
+  .portrait { max-width: 480px; margin-inline: auto; }
+  .portrait :global(img) { width: 100%; }
 </style>

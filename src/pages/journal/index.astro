@@ -12,7 +12,7 @@ const entries = await getAllJournal();
 
 <BaseLayout
   title="Journal"
-  description="Travel notes, photographs and sketches in the Stir Fried Liver demo portfolio."
+  description="The journal of Andrew Chen."
   section="journal"
   canonicalPath="/journal/"
 >
@@ -38,7 +38,6 @@ const entries = await getAllJournal();
           <p class="meta">
             <time datetime={entry.data.date}>{formatDisplayDate(entry.data.date)}</time>
             {entry.data.category && <span class="kind">{entry.data.category}</span>}
-            {entry.data.demoPlaceholder && <span class="badge">Demo</span>}
           </p>
           <p>{entry.data.summary?.trim() || deriveSummary(entry.data.body)}</p>
         </div>

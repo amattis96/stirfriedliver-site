@@ -1,0 +1,37 @@
+{
+  "title": "Language and Personality",
+  "summary": "Do you feel like a different person when speaking a different language?",
+  "order": 3,
+  "category": "comic",
+  "cover": {
+    "src": "/media/language-personality-01.webp",
+    "alt": "Panels 1 to 12, in ink and blue. A student new to the US is surprised that strangers give compliments, and decides to learn from it. Back in China he compliments a flute player, who shies away. At an art studio a black-haired painter says he might not come any more. Offered a hug, he answers \"No!\". Later the student is told that the painter came yesterday and is not coming today."
+  },
+  "credits": [
+    {
+      "name": "Andrew Chen",
+      "role": "comic",
+      "license": "© 2026 StirFriedLiver. All rights reserved."
+    }
+  ],
+  "intro": "[Chen | Second Place: Language and Personality | Best Text Collection](https://openpublishing.library.umass.edu/best_text/article/id/3260/)",
+  "sections": [
+    {
+      "heading": "Language and Personality",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/language-personality-01.webp",
+            "alt": "Panels 1 to 12, in ink and blue. A student new to the US is surprised that strangers give compliments, and decides to learn from it. Back in China he compliments a flute player, who shies away. At an art studio a black-haired painter says he might not come any more. Offered a hug, he answers \"No!\". Later the student is told that the painter came yesterday and is not coming today."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/language-personality-02.webp",
+            "alt": "Panels 13 to 23. On his last visit to the studio the student admires the paintings. The painter appears, tells him to take one he likes, and keeps offering him cigarettes. Outside, smoking, he says that most of his friends smoke. \"Is that why you always ask me if I want cigarettes?\" The last picture is a photograph of two small oil paintings, a portrait and a close-up of an eye, with the words \"The End\"."
+          }
+        }
+      ]
+    }
+  ]
+}

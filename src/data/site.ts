@@ -36,7 +36,7 @@ export const ROOM_OF: Record<WorkCategory, WorkRoom> = {
 };
 
 const UNITS: Record<WorkCategory, [string, string]> = {
-  comic: ['panel', 'panels'],
+  comic: ['page', 'pages'],
   illustration: ['plate', 'plates'],
   sketchbook: ['sheet', 'sheets'],
 };

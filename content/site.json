@@ -2,9 +2,26 @@
   "name": "Stir Fried Liver",
   "author": "Andrew Chen",
   "language": "en",
-  "homeIntro": "Portfolio and personal journal of comics artist and illustrator Andrew Chen. This Christmas demo previews the structure, typography, and mobile reading flow.",
-  "demoNotice": "Preview demo with declared placeholder artwork and text. Nothing here is attributed to Andrew Chen until approved materials are added.",
-  "aboutNote": "Andrew Chen's confirmed biography and portrait have not been added yet. Below is the Lianhuanhua-inspired panel layout ready to hold them.",
-  "contactNote": "No public contact details have been published for this demo yet. Confirmed email or social links will appear here when Andrew approves them.",
-  "contactLinks": []
+  "homeIntro": "Art & Comics by Andrew Chen",
+  "copyright": "© 2026 StirFriedLiver. All rights reserved.",
+  "aboutNote": "I’m Andrew Chen, a comic artist and also a biology student. My dream is to bring happiness to people around the world through my comics.",
+  "portrait": {
+    "src": "/media/andrew-chen-portrait.webp",
+    "alt": "Ink portrait of Andrew Chen, smiling, with shoulder-length layered hair."
+  },
+  "contactNote": "Find Andrew on Instagram, X and Pixiv.",
+  "contactLinks": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/stirfriedliver"
+    },
+    {
+      "label": "X",
+      "url": "https://www.x.com/stirfriedliver"
+    },
+    {
+      "label": "Pixiv",
+      "url": "https://www.pixiv.net/en/users/18662732"
+    }
+  ]
 }

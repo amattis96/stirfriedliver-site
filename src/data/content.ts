@@ -4,18 +4,20 @@ import type { WorkCategory } from '../../schema/content';
 export type WorkDoc = CollectionEntry<'work'>;
 export type JournalDoc = CollectionEntry<'journal'>;
 
-function sortByDateDescThenSlugAsc<T extends { id: string; data: { date: string } }>(items: T[]): T[] {
+/** Newest first; entries without a date come last, in their `order`. */
+function sortEntries<T extends { id: string; data: { date?: string; order?: number } }>(items: T[]): T[] {
   return [...items].sort((a, b) => {
-    if (a.data.date !== b.data.date) {
-      return a.data.date < b.data.date ? 1 : -1;
-    }
+    const [dateA, dateB] = [a.data.date ?? '', b.data.date ?? ''];
+    if (dateA !== dateB) return dateA < dateB ? 1 : -1;
+    const byOrder = (a.data.order ?? Infinity) - (b.data.order ?? Infinity);
+    if (byOrder) return byOrder; // 0, or NaN when neither has one
     return a.id.localeCompare(b.id, 'en');
   });
 }
 
 export async function getAllWork(): Promise<WorkDoc[]> {
   const entries = await getCollection('work');
-  return sortByDateDescThenSlugAsc(entries);
+  return sortEntries(entries);
 }
 
 export async function getWorkByCategory(category: WorkCategory): Promise<WorkDoc[]> {
@@ -25,7 +27,7 @@ export async function getWorkByCategory(category: WorkCategory): Promise<WorkDoc
 
 export async function getAllJournal(): Promise<JournalDoc[]> {
   const entries = await getCollection('journal');
-  return sortByDateDescThenSlugAsc(entries);
+  return sortEntries(entries);
 }
 
 export function formatDisplayDate(isoDate: string): string {

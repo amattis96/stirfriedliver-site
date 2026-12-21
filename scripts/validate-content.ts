@@ -114,6 +114,9 @@ async function main(): Promise<void> {
       for (const issue of parsed.error.issues) {
         addError('content/site.json', `${issue.path.join('.') || '<root>'}: ${issue.message}`);
       }
+    } else if (parsed.data.portrait) {
+      referencedFiles.add(parsed.data.portrait.src);
+      await checkMediaFile(parsed.data.portrait.src, 'content/site.json#portrait.src', 'work', checkedMedia);
     }
   }
 

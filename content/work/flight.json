@@ -1,0 +1,72 @@
+{
+  "title": "Flight",
+  "summary": "A sweet journey.",
+  "order": 1,
+  "category": "comic",
+  "cover": {
+    "src": "/media/flight-cover.webp",
+    "alt": "A woman with long brown hair rests her head on the shoulder of a pale-haired man, both with eyes closed, against a blue sky full of clouds."
+  },
+  "credits": [
+    {
+      "name": "Andrew Chen",
+      "role": "comic",
+      "license": "© 2026 StirFriedLiver. All rights reserved."
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Flight",
+      "pages": [
+        {
+          "image": {
+            "src": "/media/flight-01.webp",
+            "alt": "An airport window with a plane taking off. On board, a long-haired woman says \"It's only five hours.\" The man beside her, eyes closed, answers \"I'm going to sleep through the whole flight.\""
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-02.webp",
+            "alt": "She warns him he will mess up his sleep schedule and tells him to watch a movie. A child with curly blue hair sits on his other side. Some time later he is watching the flight camera because he finds the movies boring."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-03.webp",
+            "alt": "\"Something just happened...\" While he was about to get his water, the child next to him fell asleep on his arm. The child's father, in the next seat, is asleep too: \"It runs in the family...\""
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-04.webp",
+            "alt": "He looks at the smiling, sleeping child. He cannot keep his arm like this forever, so he tries to move it to the armrest: \"Slowly. A bit more.\""
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-05.webp",
+            "alt": "\"It should be fine now.\" He thinks \"Cute family...\", then the woman beside him falls asleep and drops her head on his shoulder."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-06.webp",
+            "alt": "Now he cannot move at all, with the woman on one shoulder and the child on the other side. He wonders if he must stay like this for the rest of the flight. In her sleep she murmurs \"Manuel...\""
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-07.webp",
+            "alt": "Still asleep, she says \"I love you.\" He blushes and answers \"I love you too, Yan.\" Good memories, but he is tired and still needs water."
+          }
+        },
+        {
+          "image": {
+            "src": "/media/flight-08.webp",
+            "alt": "The child wakes with a start and looks around. A wing over the clouds. Last panel: the couple asleep, leaning on each other, with sky and clouds showing through them."
+          }
+        }
+      ]
+    }
+  ]
+}

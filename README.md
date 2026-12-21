@@ -6,7 +6,7 @@ The project brings together Andrew's comics, illustrations, sketchbooks, travel 
 
 ## Project status
 
-**Planning complete; initial implementation not started.**
+**Prototype built; Andrew's published work imported from the existing website** (see [docs/MIGRATION_WIX.md](docs/MIGRATION_WIX.md)).
 
 This repository is the working source of truth for the new website. The existing website is unchanged until the prototype has been tested and Andrew approves the migration.
 
@@ -43,7 +43,7 @@ Follow the ticket dependencies and file ownership defined in the technical desig
 
 The initial scope is the prototype. Ownership transfer and migration of the existing site are separate, explicitly authorized phases.
 
-No installation or build commands are provided yet because the application has not been initialized.
+`npm install`, then `npm run dev` to work locally or `npm run build` to validate and build the site.
 
 ## Content and licensing
 

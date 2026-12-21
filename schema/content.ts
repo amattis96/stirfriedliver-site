@@ -80,12 +80,16 @@ export const workSchema = z
   .object({
     title: z.string().trim().min(1).max(160),
     summary: z.string().trim().min(1).max(500),
-    date: dateStringSchema,
+    /** Omit when the real date is unknown: never invent one. */
+    date: dateStringSchema.optional(),
+    /** Position among works without a date, which follow the dated ones. */
+    order: z.number().int().min(0).max(9999).optional(),
     category: workCategorySchema,
     cover: imageRefSchema,
     credits: z.array(creditSchema).min(1).max(20),
     intro: z.string().max(20000).optional(),
-    demoPlaceholder: z.boolean().optional(),
+    /** The story is not finished: the reader does not close with "The end". */
+    ongoing: z.boolean().optional(),
     sections: z.array(workSectionSchema).min(1).max(20),
   })
   .strict();
@@ -105,7 +109,6 @@ export const journalSchema = z
     caption: z.string().trim().max(500).optional(),
     category: journalCategorySchema.optional(),
     credits: z.array(creditSchema).max(20).optional(),
-    demoPlaceholder: z.boolean().optional(),
   })
   .strict();
 
@@ -135,8 +138,9 @@ export const siteSchema = z
     author: z.string().trim().min(1).max(120),
     language: z.string().trim().min(2).max(20),
     homeIntro: z.string().trim().min(1).max(400),
-    demoNotice: z.string().trim().min(1).max(400),
+    copyright: z.string().trim().min(1).max(400),
     aboutNote: z.string().trim().min(1).max(1000),
+    portrait: imageRefSchema.optional(),
     contactNote: z.string().trim().min(1).max(1000),
     contactLinks: z.array(contactLinkSchema).max(12),
   })

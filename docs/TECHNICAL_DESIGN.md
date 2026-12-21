@@ -169,7 +169,8 @@ Contratto `sitePath`: accetta percorso canonico interno che inizia con un solo s
 ### 1.5 Contratto dati v1
 
 Tutti i file JSON sono oggetti UTF-8, senza BOM e con un entry per file, newline finale. Niente HTML, template, shortcode, riferimenti runtime, immagini Markdown inline o campi di stato `draft`, `published`, `scheduled`. Le immagini editoriali sono oggetti espliciti. Invarianti:
-- `title`: stringa obbligatoria trim, 1..160 caratteri; `summary`: obbligatoria, 1..500 caratteri. `date`: stringa calendario valida `YYYY-MM-DD` (non solo regex), date di opera/diario, **non** controllo di pianificazione.
+- `title`: stringa obbligatoria trim, 1..160 caratteri; `summary`: obbligatoria, 1..500 caratteri. `date`: stringa calendario valida `YYYY-MM-DD` (non solo regex), date di opera/diario, **non** controllo di pianificazione. Obbligatoria nel Journal, facoltativa in Work: se la data reale non è nota si omette, non si inventa.
+- `order` (solo Work, intero, facoltativo): posizione tra le opere senza data, che seguono quelle datate. `ongoing` (solo Work, facoltativo): storia non conclusa, il lettore non mostra "The end".
 - `cover`: ImageRef obbligatorio. `credits`: array obbligatorio 1..20 di Credit. Nessun default su licenze: Andrew deve autorizzare la pubblicazione.
 - ImageRef: `src` (obbligatorio, path canonico `/media/<basename>.<ext>` senza sottocartelle, spazi, query, URL esterne, traversal); `alt` (obbligatorio, 1..500 caratteri, descrivere contenuto e funzione, non il nome del file), `caption` (opzionale, 0..500), `credit` (opzionale stringa 0..300, override specifico immagine/in aggiunta al credito dell'opera). Dimensioni reali lette dal file, non chieste all'editor.
 - Credit: `name` (1..160), `role` (1..100, es. artist, writer, photography), `license` (1..300, dichiarazione di diritti o autorizzazione, non inventare licenze). Tutti richiesti; riutilizzare dati solo se pertinenti.

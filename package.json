@@ -12,7 +12,6 @@
     "prepare:media": "tsx scripts/prepare-media.ts",
     "build": "npm run validate && npm run check:contrast && npm run prepare:media && astro check && astro build",
     "preview": "astro preview",
-    "generate:placeholders": "tsx scripts/generate-placeholders.ts",
     "generate:washes": "tsx scripts/generate-washes.ts",
     "check:contrast": "tsx scripts/check-contrast.ts"
   },

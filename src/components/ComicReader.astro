@@ -8,7 +8,7 @@ import MediaImage from './MediaImage.astro';
 
 interface Props { entry: WorkDoc }
 
-const { category, sections } = Astro.props.entry.data;
+const { category, sections, ongoing } = Astro.props.entry.data;
 const unit = unitOf(category, 1);
 const Unit = unit[0].toUpperCase() + unit.slice(1);
 const total = sections.reduce((sum, s) => sum + s.pages.length, 0);
@@ -76,7 +76,7 @@ const chapters = sections.map((section, i) => ({
     </section>
   ))}
 
-  {category === 'comic' && (
+  {category === 'comic' && !ongoing && (
     <p class="end"><span class="zh" lang="zh-Hans" aria-hidden="true">完</span> <span>The end</span></p>
   )}
 

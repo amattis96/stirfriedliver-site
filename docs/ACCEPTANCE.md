@@ -1,5 +1,7 @@
 # Acceptance — Stir Fried Liver Demo
 
+> Dal 22 dicembre 2026 i contenuti demo e di prova citati qui (compresa la voce `hristmas-demo-test`) sono stati rimossi dal repository: inventario dei contenuti reali in [MIGRATION_WIX.md](MIGRATION_WIX.md).
+
 > Le prove visive riportate qui descrivono la prima versione grafica (v0.1). Dal 22 dicembre 2026 il sito usa Velatura: prove aggiornate in [DESIGN_SYSTEM.md §9.1](DESIGN_SYSTEM.md).
 
 > **Stato generale:** **`verificato`** — Demo statica pubblicata su GitHub Pages, verificata su mobile senza login e provata end-to-end tramite pubblicazione reale dal back-office Pages CMS (`https://app.pagescms.org`).

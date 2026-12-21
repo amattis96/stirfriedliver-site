@@ -9,6 +9,7 @@ const MEDIA_DIR = path.join(ROOT, 'public', 'media');
 const OUT_DIR = path.join(ROOT, 'public', '_media');
 const MANIFEST_PATH = path.join(ROOT, 'src', '.generated', 'media.json');
 const TARGET_WIDTHS = [480, 960, 1600];
+const WORKERS = 4;
 
 export interface MediaVariant {
   width: number;
@@ -24,6 +25,9 @@ export interface MediaManifestEntry {
 
 function collectReferencedMedia(): Set<string> {
   const refs = new Set<string>();
+
+  const site = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, 'site.json'), 'utf8'));
+  if (site?.portrait?.src) refs.add(site.portrait.src);
 
   const workDir = path.join(CONTENT_DIR, 'work');
   if (fs.existsSync(workDir)) {
@@ -57,7 +61,7 @@ async function main(): Promise<void> {
   const refs = Array.from(collectReferencedMedia()).sort();
   const manifest: Record<string, MediaManifestEntry> = {};
 
-  for (const mediaPath of refs) {
+  const prepare = async (mediaPath: string): Promise<void> => {
     const filename = mediaPath.replace(/^\/media\//, '');
     const srcPath = path.join(MEDIA_DIR, filename);
     if (!fs.existsSync(srcPath)) {
@@ -96,9 +100,16 @@ async function main(): Promise<void> {
     }
 
     manifest[mediaPath] = { width, height, variants };
-  }
+  };
 
-  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  const queue = [...refs];
+  await Promise.all(
+    Array.from({ length: WORKERS }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) await prepare(next);
+    })
+  );
+
+  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(Object.fromEntries(refs.map((ref) => [ref, manifest[ref]])), null, 2) + '\n', 'utf8');
   console.log(`Prepared ${refs.length} media asset(s) -> ${path.relative(ROOT, OUT_DIR)}`);
 }
 

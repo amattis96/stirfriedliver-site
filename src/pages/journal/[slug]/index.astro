@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 interface Props { entry: JournalDoc }
 
 const { entry } = Astro.props;
-const { title, date, category, summary, image, imageAlt, caption, body, demoPlaceholder, credits = [] } = entry.data;
+const { title, date, category, summary, image, imageAlt, caption, body, credits = [] } = entry.data;
 ---
 
 <BaseLayout
@@ -31,7 +31,6 @@ const { title, date, category, summary, image, imageAlt, caption, body, demoPlac
         <p class="meta">
           <time datetime={date}>{formatDisplayDate(date)}</time>
           {category && <span class="kind">{category}</span>}
-          {demoPlaceholder && <span class="badge">Demo placeholder, not by Andrew Chen</span>}
         </p>
       </div>
     </header>
