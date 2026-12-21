@@ -1,8 +1,6 @@
 ---
 interface Props {
   name:
-    | 'menu'
-    | 'close'
     | 'sun'
     | 'moon'
     | 'monitor'
@@ -11,7 +9,8 @@ interface Props {
     | 'chevron-down'
     | 'transcript'
     | 'external'
-    | 'book';
+    | 'arrow-up'
+    | 'arrow-down';
   size?: number;
   class?: string;
 }
@@ -33,19 +32,6 @@ const { name, size = 20, class: className } = Astro.props;
   focusable="false"
   class:list={['icon', className]}
 >
-  {name === 'menu' && (
-    <>
-      <path d="M4 6.5h16" />
-      <path d="M4 12h16" />
-      <path d="M4 17.5h16" />
-    </>
-  )}
-  {name === 'close' && (
-    <>
-      <path d="M6 6l12 12" />
-      <path d="M18 6L6 18" />
-    </>
-  )}
   {name === 'sun' && (
     <>
       <circle cx="12" cy="12" r="4" />
@@ -98,12 +84,8 @@ const { name, size = 20, class: className } = Astro.props;
       <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
     </>
   )}
-  {name === 'book' && (
-    <>
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z" />
-      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z" />
-    </>
-  )}
+  {name === 'arrow-up' && <path d="M12 19V5M6 11l6-6 6 6" />}
+  {name === 'arrow-down' && <path d="M12 5v14M6 13l6 6 6-6" />}
 </svg>
 
 <style>

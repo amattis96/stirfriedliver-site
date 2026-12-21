@@ -1,5 +1,7 @@
 # Acceptance — Stir Fried Liver Demo
 
+> Le prove visive riportate qui descrivono la prima versione grafica (v0.1). Dal 22 dicembre 2026 il sito usa Velatura: prove aggiornate in [DESIGN_SYSTEM.md §9.1](DESIGN_SYSTEM.md).
+
 > **Stato generale:** **`verificato`** — Demo statica pubblicata su GitHub Pages, verificata su mobile senza login e provata end-to-end tramite pubblicazione reale dal back-office Pages CMS (`https://app.pagescms.org`).
 
 ## 1. Deployment live
@@ -88,7 +90,7 @@ Controlli statici su `dist/` (build subpath `/stirfriedliver-site`):
 ## 5. Note per il futuro (fuori scope di questa demo)
 
 - Aggiungere la collection `work` a `.pages.yml` per gestire fumetti, illustrazioni e sketchbook dal CMS.
-- Sostituire i timbri provvisori in `SectionStamp.astro` (Smiley Sans) e le icone in `Icon.astro` con gli SVG disegnati a mano da Andrew Chen.
+- Sostituire, se Andrew Chen lo desidera, i segni di sezione, le vignette e le icone (`Icon.astro`) con disegni di propria mano.
 - Integrare `LXGW WenKai` self-hosted con subset `unicode-range` (al momento si usa il fallback CJK di sistema per evitare di includere il file completo da ~6.9 MB).
 - Valutare una pagina `/publication/` di stato pubblicazione (e un eventuale `build-info.json`).
 - Formalizzare uno schema strutturato per balloon/transcript delle tavole fumetto.

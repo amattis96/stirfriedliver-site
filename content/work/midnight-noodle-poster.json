@@ -1,12 +1,12 @@
 {
   "title": "Late Bowl Poster",
-  "summary": "Placeholder screenprint-style poster composition exploring bold vermilion ink, diagonal hatching, and a red seal.",
+  "summary": "Placeholder poster in ink and watercolour: one black bowl, one red disc and a little steam.",
   "date": "2026-12-16",
   "category": "illustration",
   "demoPlaceholder": true,
   "cover": {
-    "src": "/media/demo-illu-noodle-night.webp",
-    "alt": "Screenprint-style poster showing a steaming bowl and chopsticks inside a vermilion circle."
+    "src": "/media/placeholder-late-bowl.webp",
+    "alt": "Ink poster of a steaming black bowl with chopsticks in front of a large red disc."
   },
   "credits": [
     {
@@ -15,7 +15,7 @@
       "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
     }
   ],
-  "intro": "Demonstrates how single-sheet illustrations and poster works are presented with generous margin and crisp ink borders.",
+  "intro": "Demonstrates how single-sheet illustrations and posters are presented with a generous margin.",
   "sections": [
     {
       "heading": "Poster Study",
@@ -23,9 +23,9 @@
       "pages": [
         {
           "image": {
-            "src": "/media/demo-illu-noodle-night.webp",
-            "alt": "Screenprint-style poster showing a steaming bowl and chopsticks inside a vermilion circle.",
-            "caption": "Demo poster plate — vermilion and ink."
+            "src": "/media/placeholder-late-bowl.webp",
+            "alt": "Ink poster of a steaming black bowl with chopsticks in front of a large red disc.",
+            "caption": "Demo poster plate: red wash and black ink."
           },
           "description": "Synthetic placeholder composition demonstrating vertical poster framing inside the Illustrations section."
         }

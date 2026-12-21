@@ -1,168 +1,145 @@
 ---
-import { formatDisplayDate, type WorkDoc } from '../data/content';
-import type { SectionKey } from '../data/site';
+import type { WorkDoc } from '../data/content';
+import { ROOM_OF, WORK_ROOMS, unitOf, type SectionKey } from '../data/site';
 import { sitePath } from '../lib/urls';
 import MediaImage from './MediaImage.astro';
-import SectionStamp from './SectionStamp.astro';
 
 interface Props {
   entry: WorkDoc;
   eager?: boolean;
+  level?: 'h2' | 'h3';
+  /** Guest pigment, for the home page only: inside Work everything is cinnabar. */
+  pigment?: SectionKey;
+  summary?: boolean;
+  sizes?: string;
 }
 
-const { entry, eager = false } = Astro.props;
-
-const CATEGORY_TO_SECTION: Record<WorkDoc['data']['category'], SectionKey> = {
-  comic: 'comics',
-  illustration: 'illustrations',
-  sketchbook: 'sketchbook',
-};
-
-const cardSection = CATEGORY_TO_SECTION[entry.data.category];
-const href = sitePath(`/work/${entry.id}/`);
-const displayDate = formatDisplayDate(entry.data.date);
+const { entry, eager = false, level: Title = 'h2', pigment = 'work', summary = false, sizes = '(max-width: 640px) 92vw, 380px' } = Astro.props;
+const { category, cover, title, demoPlaceholder } = entry.data;
+const room = ROOM_OF[category];
+const count = entry.data.sections.reduce((sum, s) => sum + s.pages.length, 0);
 ---
 
-<article class="work-card" data-section={cardSection}>
-  <a href={href} class="work-card__link">
-    <div class="work-card__media">
-      <MediaImage
-        src={entry.data.cover.src}
-        alt={entry.data.cover.alt}
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
-        eager={eager}
-        class="work-card__img"
-      />
-      {entry.data.demoPlaceholder && (
-        <span class="badge-demo work-card__demo">Demo example</span>
-      )}
-    </div>
-
-    <div class="work-card__body">
-      <div class="work-card__meta">
-        <SectionStamp section={cardSection} size="sm" />
-        <time datetime={entry.data.date} class="work-card__date muted">
-          {displayDate}
-        </time>
-      </div>
-
-      <h3 class="work-card__title">{entry.data.title}</h3>
-      <p class="work-card__summary">{entry.data.summary}</p>
-    </div>
-  </a>
+<article class="work" data-section={pigment} data-room={pigment === 'work' ? room : undefined}>
+  <canvas class="ink" aria-hidden="true"></canvas>
+  <div class="frame sq"><MediaImage src={cover.src} alt={cover.alt} sizes={sizes} eager={eager} /></div>
+  <div class="text">
+    <Title><a href={sitePath(`/work/${entry.id}/`)}>{title}</a></Title>
+    <p>{WORK_ROOMS[room].label}, {count} {unitOf(category, count)}{demoPlaceholder && <> <span class="badge">Demo</span></>}</p>
+    {summary && <p class="small">{entry.data.summary}</p>}
+  </div>
 </article>
 
 <style>
-  .work-card {
-    background-color: var(--paper);
-    border: 2px solid var(--ink);
-    box-shadow: 4px 4px 0 var(--accent);
-    transition: transform 150ms ease, box-shadow 150ms ease;
-    display: flex;
-    height: 100%;
+  .work { position: relative; display: grid; grid-template: auto auto / minmax(0, 1fr); gap: var(--s3); align-content: start; }
+  /* Behind the frame: water. On hover ink pools in it, one stain that follows the card's outline
+     and the pointer (see lib/ink.ts). It clears before the text. */
+  .ink {
+    --reach: 112px; position: absolute; z-index: -1; grid-area: 1/1/2/2; pointer-events: none;
+    left: calc(-1 * var(--reach)); top: calc(-1 * var(--reach));
+    width: calc(100% + 2 * var(--reach)); height: calc(100% + 2 * var(--reach));
+    color: var(--pigment); caret-color: var(--pigment-2); /* the two inks, read by the simulation */
+    mix-blend-mode: var(--glazing); opacity: var(--strength, 1);
   }
-
-  .work-card__link {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    text-decoration: none;
-    color: var(--ink);
+  /* Still wash: reduced motion, no JavaScript or no WebGL. */
+  .work:not([data-ink])::before {
+    content: ''; position: absolute; z-index: -1; grid-area: 1/1/2/2; inset: -5% -22% -3%; background: var(--pigment); mix-blend-mode: var(--glazing);
+    opacity: 0; transition: opacity 260ms ease;
+    -webkit-mask: url('../assets/washes/wash-b.webp') center/100% 100%; mask: url('../assets/washes/wash-b.webp') center/100% 100%;
   }
-
-  .work-card__link:hover {
-    text-decoration: none;
+  [data-room='illustrations'] { --strength: .85; }
+  [data-room='sketchbook'] { --strength: .7; }
+  .frame { aspect-ratio: var(--frame, 4/5); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .frame, .text { grid-column: 1; }
+  .text { padding-inline: 8px; display: grid; gap: var(--s1); }
+  h2, h3 { font-size: var(--t-2); line-height: 1.15; }
+  a { color: var(--ink); text-decoration: underline 2px transparent; text-underline-offset: .16em; transition: text-decoration-color var(--t-hover) ease; }
+  a::after { content: ''; position: absolute; z-index: 1; inset: 0; }
+  .work:has(a:focus-visible) { outline: 3px solid var(--vivid); outline-offset: 6px; border-radius: 28px; }
+  a:focus-visible { outline: none; }
+  @media (hover: hover) {
+    .work:hover::before { opacity: calc(var(--stain) * var(--strength, 1)) !important; }
+    .work:hover a { text-decoration-color: currentColor; }
   }
-
-  .work-card__media {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--paper-2);
-    border-bottom: 2px solid var(--ink);
-    aspect-ratio: 4 / 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .work-card__media :global(.work-card__img) {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background-color: var(--paper-2);
-    padding: 0.35rem;
-  }
-
-  .work-card__demo {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
-  }
-
-  .work-card__body {
-    padding: 1rem 1.1rem 1.15rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    flex: 1 1 auto;
-  }
-
-  .work-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem 0.75rem;
-  }
-
-  .work-card__date {
-    font-size: 0.8rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .work-card__title {
-    font-family: var(--font-sans);
-    font-weight: 800;
-    font-variation-settings: 'opsz' 32, 'wdth' 88;
-    font-size: 1.2rem;
-    line-height: 1.18;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-
-  .work-card__summary {
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .work-card:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0 var(--accent);
-    }
-
-    .work-card:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--accent);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .work-card {
-      transition: background-color 150ms ease;
-    }
-
-    .work-card:hover {
-      background-color: var(--paper-2);
-    }
-  }
-
-  @media (forced-colors: active) {
-    .work-card {
-      box-shadow: none;
-      border-color: CanvasText;
-    }
-  }
+  @media (max-width: 40em) { .ink { --reach: 48px; } }
+  @media (forced-colors: active) { .ink, .work::before { display: none !important; } }
+  @media print { .ink { display: none; } }
 </style>
+
+<script>
+  import { createInk } from '../lib/ink';
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const forced = matchMedia('(forced-colors: active)');
+  const cards = [...document.querySelectorAll<HTMLElement>('.work')];
+  let ink: ReturnType<typeof createInk> | undefined; // started by the first card that needs it
+  let broken = false;
+
+  const live = () => !broken && !calm.matches && !forced.matches;
+  const mark = () => cards.forEach((c) => c.toggleAttribute('data-ink', live()));
+  mark();
+  calm.addEventListener('change', mark);
+  forced.addEventListener('change', mark);
+
+  const start = () => {
+    if (ink === undefined && live()) {
+      ink = createInk();
+      const fail = () => { broken = true; mark(); };
+      if (ink) ink.onLost(fail);
+      else fail();
+    }
+    return ink;
+  };
+  /* Get ready in an idle moment, once the cards are close. */
+  const near = new IntersectionObserver((list) => {
+    if (!list.some((e) => e.isIntersecting)) return;
+    near.disconnect();
+    (window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 300)))(() => start()?.warm());
+  }, { rootMargin: '300px' });
+  cards.forEach((c) => near.observe(c));
+
+  const waters = cards.map((card) => {
+    const canvas = card.querySelector<HTMLCanvasElement>('.ink')!;
+    const reach = () => parseFloat(getComputedStyle(canvas).left) * -1;
+    let water: ReturnType<NonNullable<ReturnType<typeof createInk>>['pool']> | undefined;
+    const get = () => {
+      if (!live()) return undefined;
+      return (water ??= start()?.pool(canvas, () => ({ side: reach(), bottom: 34 })));
+    };
+    const local = (x: number, y: number): [number, number] => {
+      const r = canvas.getBoundingClientRect();
+      return [x - r.left, y - r.top];
+    };
+
+    let timer: ReturnType<typeof setTimeout>;
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const at = local(e.clientX, e.clientY);
+      timer = setTimeout(() => get()?.pour(...at), 60); // crossing a card must not spill ink
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' && live()) water?.stir(...local(e.clientX, e.clientY), e.movementX, e.movementY);
+    });
+    card.addEventListener('pointerleave', () => { clearTimeout(timer); water?.dry(); });
+
+    return {
+      card,
+      dry: () => water?.dry(),
+      repaint: () => water?.repaint(),
+      top: () => { const r = canvas.getBoundingClientRect(); get()?.pour(r.width * (0.25 + Math.random() * 0.5), 0); },
+    };
+  });
+
+  /* No hover on touch: ink pools behind the card that reaches the middle of the screen. */
+  if (matchMedia('(hover: none)').matches) {
+    const io = new IntersectionObserver((list) => list.forEach((e) => {
+      const w = waters.find((x) => x.card === e.target);
+      if (e.isIntersecting) w?.top();
+      else w?.dry();
+    }), { rootMargin: '-49% 0px -50% 0px' });
+    cards.forEach((c) => io.observe(c));
+  }
+
+  addEventListener('sfl:theme', () => waters.forEach((w) => w.repaint()));
+</script>

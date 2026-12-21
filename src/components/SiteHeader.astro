@@ -1,381 +1,233 @@
 ---
-import { PRIMARY_NAV, SECTIONS, site, type SectionKey } from '../data/site';
+import { SECTIONS, site, type SectionKey } from '../data/site';
 import { sitePath } from '../lib/urls';
-import SectionStamp from './SectionStamp.astro';
-import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
 
 interface Props {
   currentSection: SectionKey;
+  currentPath: string;
 }
 
-const { currentSection } = Astro.props;
-const workSections = [SECTIONS.comics, SECTIONS.illustrations, SECTIONS.sketchbook];
-const otherSections = [SECTIONS.journal, SECTIONS.about, SECTIONS.contact];
+const { currentSection, currentPath } = Astro.props;
+const items = Object.entries(SECTIONS) as [SectionKey, (typeof SECTIONS)[SectionKey]][];
+const themes = [
+  { value: 'system', label: 'System', icon: 'monitor' },
+  { value: 'light', label: 'Light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', icon: 'moon' },
+] as const;
 ---
 
-<header class="site-header">
-  <div class="site-header__inner container">
-    <a
-      href={sitePath('/')}
-      class="brand-link"
-      aria-current={currentSection === 'home' ? 'page' : undefined}
-    >
-      <span class="brand-link__stamp zh-display" lang="zh-Hans" aria-hidden="true">
-        {SECTIONS.home.stamp}
-      </span>
-      <span class="brand-link__text">{site.name}</span>
-    </a>
-
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      <ul class="desktop-nav__list">
-        {PRIMARY_NAV.map((item) => {
-          const active = currentSection === item.key;
-          return (
-            <li>
-              <a
-                href={sitePath(item.href)}
-                class:list={['nav-link', { 'is-active': active }]}
-                data-section={item.key}
-                aria-current={active ? 'page' : undefined}
-              >
-                <SectionStamp section={item.key} size="sm" showLabel={true} />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+<header>
+  <a class="logo" href={sitePath('/')}>{site.name}</a>
+  <div class="bar glaze sq" id="bar">
+    <nav aria-label="Main">
+      <span class="drop"></span><span class="drop"></span>
+      {items.map(([key, item]) => (
+        <a
+          href={sitePath(item.href)}
+          data-section={key}
+          data-t={item.label}
+          aria-current={key !== currentSection || currentPath === '/404.html' ? undefined : currentPath === item.href ? 'page' : 'true'}
+        >{item.label}</a>
+      ))}
     </nav>
-
-    <div class="site-header__controls">
-      <ThemeToggle />
-
-      <!-- Mobile menu uses native <details>/<summary> so navigation works without JavaScript -->
-      <details class="mobile-menu">
-        <summary class="mobile-menu__trigger" aria-label="Toggle navigation menu">
-          <span class="mobile-menu__icon mobile-menu__icon--open" aria-hidden="true">
-            <Icon name="menu" size={20} />
-          </span>
-          <span class="mobile-menu__icon mobile-menu__icon--close" aria-hidden="true">
-            <Icon name="close" size={20} />
-          </span>
-          <span class="mobile-menu__text">Menu</span>
-        </summary>
-
-        <nav class="mobile-menu__panel" aria-label="Mobile navigation">
-          <ul class="mobile-menu__list">
-            <li>
-              <a
-                href={sitePath(SECTIONS.home.href)}
-                class:list={['mobile-menu__link', { 'is-active': currentSection === 'home' }]}
-                data-section="home"
-                aria-current={currentSection === 'home' ? 'page' : undefined}
-              >
-                <SectionStamp section="home" size="sm" />
-              </a>
-            </li>
-
-            <li class="mobile-menu__group">
-              <span class="mobile-menu__group-label">Work</span>
-              <ul class="mobile-menu__sublist">
-                {workSections.map((item) => {
-                  const active = currentSection === item.key;
-                  return (
-                    <li>
-                      <a
-                        href={sitePath(item.href)}
-                        class:list={['mobile-menu__link', { 'is-active': active }]}
-                        data-section={item.key}
-                        aria-current={active ? 'page' : undefined}
-                      >
-                        <SectionStamp section={item.key} size="sm" />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-
-            {otherSections.map((item) => {
-              const active = currentSection === item.key;
-              return (
-                <li>
-                  <a
-                    href={sitePath(item.href)}
-                    class:list={['mobile-menu__link', { 'is-active': active }]}
-                    data-section={item.key}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <SectionStamp section={item.key} size="sm" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </details>
-    </div>
+    <button class="theme sq" id="theme" type="button" popovertarget="theme-menu" aria-label="Theme" hidden>
+      {themes.map((t) => <span data-for={t.value}><Icon name={t.icon} size={22} /></span>)}
+    </button>
+  </div>
+  {/* Solid paper, not glaze: a glaze never sits on another glaze */}
+  <div class="theme-menu sq" id="theme-menu" popover>
+    <fieldset>
+      <legend>Theme</legend>
+      {themes.map((t) => (
+        <label class="sq">
+          <input type="radio" name="theme" value={t.value} />
+          <Icon name={t.icon} size={20} />
+          <span>{t.label}</span>
+        </label>
+      ))}
+    </fieldset>
   </div>
 </header>
 
+<script is:inline>
+  // Runs before first paint, right after its markup.
+  (() => {
+    const root = document.documentElement;
+    const bar = document.getElementById('bar');
+    const nav = bar.querySelector('nav');
+    const links = [...nav.querySelectorAll('a')];
+    const current = nav.querySelector('[aria-current]');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* ---- theme ---- */
+    const btn = document.getElementById('theme');
+    const menu = document.getElementById('theme-menu');
+    const radios = [...menu.querySelectorAll('input')];
+    const names = { system: 'System', light: 'Light', dark: 'Dark' };
+    const sync = () => {
+      const t = window.sflTheme.get();
+      btn.setAttribute('aria-label', `Theme: ${names[t]}`);
+      radios.forEach((r) => { r.checked = r.value === t; });
+    };
+    sync();
+    addEventListener('sfl:theme', sync);
+    const narrow = matchMedia('(max-width: 51.25em)');
+    const seat = () => (narrow.matches ? bar.parentElement : bar).append(btn);
+    seat();
+    narrow.addEventListener('change', seat);
+    btn.hidden = !('popover' in HTMLElement.prototype);
+    menu.addEventListener('change', (e) => {
+      const next = e.target.value;
+      if (calm.matches || !document.startViewTransition) window.sflTheme.set(next);
+      else document.startViewTransition(() => window.sflTheme.set(next));
+    });
+    menu.addEventListener('beforetoggle', (e) => {
+      if (e.newState !== 'open') return;
+      const r = btn.getBoundingClientRect();
+      menu.style.top = `${r.bottom + 14}px`;
+      menu.style.right = `${Math.max(12, root.clientWidth - r.right - 6)}px`;
+    });
+    menu.addEventListener('toggle', (e) => { if (e.newState === 'open') radios.find((r) => r.checked)?.focus(); });
+    // A pointer choice is final; with the arrow keys one may still be browsing, so the menu stays.
+    menu.addEventListener('click', (e) => { if (e.detail && e.target.closest('label')) setTimeout(() => menu.hidePopover(), 160); });
+
+    /* ---- the drop ----
+       Two drops share the bar. One rests on the current item, the other is spare. After a click the
+       next page starts with the old pigment where it was and lets the new one flow in and mix with it. */
+    let [rest, spare] = nav.querySelectorAll('.drop');
+    let timer;
+    const box = (a, inset = 0) => [a.offsetLeft + inset, nav.offsetWidth - a.offsetLeft - a.offsetWidth + inset];
+    const move = (d, [l, r], still) => {
+      const quick = still || calm.matches;
+      const right = l > (parseFloat(getComputedStyle(d).left) || 0); // the edge facing the destination leads
+      d.style.setProperty('--tl', quick ? '0ms' : `var(--t-${right ? 'trail' : 'lead'})`);
+      d.style.setProperty('--tr', quick ? '0ms' : `var(--t-${right ? 'lead' : 'trail'})`);
+      d.style.left = `${l}px`;
+      d.style.right = `${r}px`;
+    };
+    const paint = (d, a) => { d.dataset.section = a.dataset.section; };
+    const show = (d, o, ms) => { d.style.setProperty('--to', ms ?? 'var(--t-hover)'); d.style.opacity = o; };
+    const visible = (d) => parseFloat(getComputedStyle(d).opacity) > 0.05;
+
+    let from;
+    try {
+      const [key, at] = (sessionStorage.getItem('sfl-drop') ?? '').split(' ');
+      sessionStorage.removeItem('sfl-drop');
+      if (Date.now() - Number(at) < 6000) from = links.find((a) => a.dataset.section === key);
+    } catch { /* no storage: the drop simply rests on the current item */ }
+
+    if (current && from && from !== current) {
+      paint(rest, from); move(rest, box(from), true); show(rest, 1, '0ms');
+      paint(spare, current); move(spare, box(from), true); show(spare, 0, '0ms');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        move(spare, box(current)); show(spare, 1);
+        move(rest, box(current)); show(rest, 0, 'var(--t-trail)');
+        [rest, spare] = [spare, rest];
+      }));
+    } else if (current) {
+      paint(rest, current); move(rest, box(current), true); show(rest, 1, '0ms');
+    }
+
+    const hover = (a) => {
+      if (!a || a === current) { show(spare, 0); return; }
+      if (!visible(spare)) { move(spare, box(a, a.offsetWidth * 0.22), true); void spare.offsetWidth; }
+      paint(spare, a);
+      const [l, r] = box(a);
+      const gap = current ? links.indexOf(a) - links.indexOf(current) : 0;
+      // Next to the current item the drop reaches over its rim: that is where the third colour appears.
+      move(spare, [gap === 1 ? l - 18 : l, gap === -1 ? r - 18 : r]);
+      show(spare, 1);
+    };
+    links.forEach((a) => {
+      a.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(timer);
+        timer = setTimeout(hover, 50, a); // crossing the bar must not set it off
+      });
+    });
+    nav.addEventListener('pointerleave', () => { clearTimeout(timer); hover(null); });
+
+    // Any pointer click inside the site hands the current pigment to the next page. Keyboard: no travel.
+    addEventListener('click', (e) => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || !current || !e.detail || a.origin !== location.origin || a.target) return;
+      try { sessionStorage.setItem('sfl-drop', `${current.dataset.section} ${Date.now()}`); } catch { /* ignore */ }
+    });
+    addEventListener('pageshow', (e) => { if (e.persisted) { clearTimeout(timer); show(spare, 0, '0ms'); } });
+    let width = nav.offsetWidth;
+    new ResizeObserver(() => {
+      if (!current || nav.offsetWidth === width) return;
+      width = nav.offsetWidth;
+      move(rest, box(current), true);
+    }).observe(nav);
+  })();
+</script>
+
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    background-color: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--ink);
+  .logo { position: absolute; z-index: 5; top: 18px; left: clamp(16px, 5vw, 64px); font: 700 1.25rem/44px var(--f-title); color: var(--ink); text-decoration: none; }
+  .bar {
+    --r: 26px; position: fixed; z-index: 20; top: 16px; left: 50%; translate: -50% 0; padding: 6px;
+    display: flex; align-items: center; gap: 4px; max-width: calc(100% - 24px);
+  }
+  nav { display: flex; position: relative; }
+  nav a {
+    --r: 20px; position: relative; display: grid; place-content: center; justify-items: center; min-height: 48px; padding: 0 20px;
+    text-decoration: none; color: var(--ink); font-weight: 500; border-radius: calc(var(--r) * var(--sq)); corner-shape: squircle;
+  }
+  nav a[aria-current] { font-weight: 700; }
+  /* bold twin reserves the width, so the bar never shifts */
+  nav a::after { content: attr(data-t); height: 0; visibility: hidden; font-weight: 700; overflow: hidden; }
+  .bar :focus-visible { outline-offset: -3px; }
+  :global(html:not(.js)) nav a[aria-current] { background: var(--wash); }
+
+  /* Moved by its two edges, each with its own timing. Scaling would distort the corners. */
+  .drop {
+    --r: 20px; position: absolute; z-index: -1; inset: 0 auto; pointer-events: none; opacity: 0;
+    border-radius: calc(var(--r) * var(--sq)); corner-shape: squircle;
+    background: color-mix(in srgb, var(--pigment) var(--load), var(--void)); mix-blend-mode: var(--glazing);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pigment) 45%, transparent);
+    transition: left var(--tl, 0ms) var(--ease-move), right var(--tr, 0ms) var(--ease-move), opacity var(--to, var(--t-hover)) ease, background-color var(--t-hover) ease;
   }
 
-  .site-header__inner {
-    min-height: var(--header-height);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-block: 0.5rem;
+  .theme { --r: 20px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; }
+  .theme span { display: none; }
+  :global([data-theme='system']) .theme [data-for='system'],
+  :global([data-theme='light']) .theme [data-for='light'],
+  :global([data-theme='dark']) .theme [data-for='dark'] { display: grid; }
+  .theme:hover, .theme:has(+ :popover-open) { background: color-mix(in srgb, var(--pigment) 22%, transparent); }
+
+  .theme-menu {
+    --r: 26px; position: fixed; inset: auto; margin: 0; padding: 8px; border: 0; color: var(--ink); background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pigment) 62%, transparent), 0 14px 36px -14px light-dark(#23252f80, #000000c0);
+    opacity: 0; translate: 0 -6px;
+    transition: opacity 160ms ease, translate 200ms var(--ease-out), display 200ms allow-discrete, overlay 200ms allow-discrete;
   }
+  .theme-menu:popover-open { opacity: 1; translate: none; }
+  @starting-style { .theme-menu:popover-open { opacity: 0; translate: 0 -6px; } }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 2px; }
+  legend { padding: 4px 14px 6px; font-size: var(--t-small); color: var(--muted); }
+  label { --r: 18px; position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; min-width: 168px; padding: 0 16px 0 14px; cursor: pointer; }
+  label:hover { background: color-mix(in srgb, var(--wash) 60%, transparent); }
+  label:has(:checked) { background: var(--wash); color: var(--deep); font-weight: 700; }
+  label:has(:checked)::after { content: ''; margin-left: auto; width: 12px; height: 6px; border: solid currentColor; border-width: 0 0 2.4px 2.4px; rotate: -45deg; translate: 0 -2px; }
+  label:has(:focus-visible) { outline: 3px solid var(--vivid); outline-offset: -3px; }
+  input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 
-  .brand-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 44px;
-    padding-inline: 0.25rem;
-    text-decoration: none;
-    color: var(--ink);
-    flex-shrink: 0;
+  @media (prefers-reduced-motion: reduce) {
+    .drop { transition: opacity 160ms linear !important; }
+    .theme-menu { translate: none !important; }
   }
-
-  .brand-link__stamp {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    font-family: var(--font-zh-display);
-    font-style: italic;
-    font-size: 1.15rem;
-    line-height: 1;
-    color: var(--accent-on-fill);
-    background-color: var(--accent-fill);
-    border: 2px solid var(--ink);
-    border-radius: 3px;
-    transform: rotate(-6deg);
-    box-shadow: 2px 2px 0 var(--ink);
-    flex-shrink: 0;
-  }
-
-  .brand-link__text {
-    font-family: var(--font-sans);
-    font-weight: 800;
-    font-variation-settings: 'opsz' 36, 'wdth' 85;
-    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    color: var(--ink);
-  }
-
-  .site-header__controls {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-shrink: 0;
-  }
-
-  /* Desktop horizontal navigation */
-  .desktop-nav {
-    display: none;
-  }
-
-  .desktop-nav__list {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0.3rem 0.55rem;
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    border: 2px solid transparent;
-    transition: border-color 140ms ease, background-color 140ms ease;
-  }
-
-  .nav-link:hover {
-    background-color: var(--paper-2);
-    border-color: var(--line);
-    text-decoration: none;
-  }
-
-  .nav-link.is-active {
-    background-color: var(--paper-2);
-    border-color: var(--accent);
-    box-shadow: 2px 2px 0 var(--accent);
-  }
-
-  /* Mobile <details> drawer */
-  .mobile-menu {
-    position: relative;
-  }
-
-  .mobile-menu__trigger {
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0.4rem 0.65rem;
-    background-color: var(--paper);
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-sm);
-    box-shadow: 2px 2px 0 var(--accent);
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .mobile-menu__trigger::-webkit-details-marker {
-    display: none;
-  }
-
-  .mobile-menu__icon {
-    display: inline-flex;
-    line-height: 0;
-  }
-
-  .mobile-menu__icon--close {
-    display: none;
-  }
-
-  .mobile-menu[open] .mobile-menu__icon--open {
-    display: none;
-  }
-
-  .mobile-menu[open] .mobile-menu__icon--close {
-    display: inline-flex;
-  }
-
-  .mobile-menu[open] .mobile-menu__trigger {
-    background-color: var(--paper-2);
-  }
-
-  .mobile-menu__text {
-    display: none;
-  }
-
-  @media (min-width: 420px) {
-    .mobile-menu__text {
-      display: inline;
-    }
-  }
-
-  .mobile-menu__panel {
-    position: fixed;
-    left: 0.75rem;
-    right: 0.75rem;
-    top: calc(var(--header-height) + 0.5rem);
-    max-height: calc(100svh - var(--header-height) - 1.5rem);
-    overflow-y: auto;
-    background-color: var(--paper);
-    border: 2px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink);
-    padding: 0.75rem;
-    z-index: 80;
-  }
-
-  .mobile-menu__list,
-  .mobile-menu__sublist {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .mobile-menu__list {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .mobile-menu__group {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding-block: 0.5rem;
-    margin-block: 0.2rem;
-  }
-
-  .mobile-menu__group-label {
-    display: block;
-    font-family: var(--font-sfx);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0.15rem 0.5rem 0.35rem;
-  }
-
-  .mobile-menu__sublist {
-    display: grid;
-    gap: 0.25rem;
-    padding-left: 0.5rem;
-  }
-
-  .mobile-menu__link {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0.45rem 0.65rem;
-    border-radius: var(--radius-sm);
-    border: 2px solid transparent;
-    text-decoration: none;
-    color: var(--ink);
-  }
-
-  .mobile-menu__link:hover {
-    background-color: var(--paper-2);
-    text-decoration: none;
-  }
-
-  .mobile-menu__link.is-active {
-    background-color: var(--paper-2);
-    border-color: var(--accent);
-    box-shadow: 3px 3px 0 var(--accent);
-  }
-
-  /* Switch to inline horizontal nav on wider viewports */
-  @media (min-width: 1020px) {
-    .desktop-nav {
-      display: block;
-    }
-
-    .mobile-menu {
-      display: none;
-    }
-  }
-
   @media (forced-colors: active) {
-    .site-header {
-      background-color: Canvas;
-    }
-    .brand-link__stamp,
-    .mobile-menu__trigger,
-    .mobile-menu__panel,
-    .nav-link.is-active,
-    .mobile-menu__link.is-active {
-      box-shadow: none;
-      border-color: CanvasText;
-    }
+    .drop { display: none; }
+    nav a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+    .theme-menu { border: 2px solid ButtonText; }
+    label:has(:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+  @media (max-width: 51.25em) {
+    .bar { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+    nav a { padding: 0 clamp(7px, 2.3vw, 16px); font-size: clamp(.8125rem, 3.6vw, 1rem); }
+    header > .theme { position: absolute; z-index: 5; top: 16px; right: 16px; }
+    :global([data-reading]) .bar { position: absolute; top: 72px; bottom: auto; }
   }
 </style>

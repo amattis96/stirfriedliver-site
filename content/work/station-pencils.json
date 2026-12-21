@@ -1,12 +1,12 @@
 {
   "title": "Station Pencils",
-  "summary": "Demo sketchbook sheets with non-photo blue perspective lines, rough ink framing, and taped notebook corners.",
+  "summary": "Demo sketchbook sheets with loose ink framing, flat washes and margin notes.",
   "date": "2026-12-12",
   "category": "sketchbook",
   "demoPlaceholder": true,
   "cover": {
-    "src": "/media/demo-sketch-station-01.webp",
-    "alt": "Sketchbook page with blue perspective grid lines and loose ink drawings of a train platform."
+    "src": "/media/placeholder-sketch-station-01.webp",
+    "alt": "Ink and wash drawing of a train platform in one-point perspective, with a yellow train and two waiting figures."
   },
   "credits": [
     {
@@ -15,7 +15,7 @@
       "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
     }
   ],
-  "intro": "Unfinished notebook studies sit on a blue-pencil grid so work-in-progress ideas feel distinct from finished comics and posters.",
+  "intro": "Unfinished studies keep their open lines and bare paper, so work in progress feels distinct from finished comics and posters.",
   "sections": [
     {
       "heading": "Platform Roughs",
@@ -23,16 +23,16 @@
       "pages": [
         {
           "image": {
-            "src": "/media/demo-sketch-station-01.webp",
-            "alt": "Sketchbook page with blue perspective grid lines and loose ink drawings of a train platform.",
-            "caption": "Sheet 01 — perspective rays and canopy linework."
+            "src": "/media/placeholder-sketch-station-01.webp",
+            "alt": "Ink and wash drawing of a train platform in one-point perspective, with a yellow train and two waiting figures.",
+            "caption": "Sheet 01 — perspective and canopy linework."
           },
-          "description": "One-point perspective guide lines with minimal ink framing and gesture figures."
+          "description": "One-point perspective with minimal ink framing and two figures. Each plane has its own wash."
         },
         {
           "image": {
-            "src": "/media/demo-sketch-station-02.webp",
-            "alt": "Sketchbook page showing hanging station signage, an arrow study, and a drawn cup beside margin notes.",
+            "src": "/media/placeholder-sketch-station-02.webp",
+            "alt": "Sketchbook page with a green hanging sign, a black cup with violet steam and loose margin lines.",
             "caption": "Sheet 02 — signage and margin notes."
           },
           "description": "Notebook margin notes exploring how open space supports future comic lettering."

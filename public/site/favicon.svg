@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="4" y="4" width="56" height="56" rx="8" fill="#B8321F" stroke="#121317" stroke-width="4"/>
-  <text x="32" y="44" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="800" fill="#F6F2EA">首</text>
+  <style>.i{fill:#23252F}@media(prefers-color-scheme:dark){.i{fill:#ECEBF0}}</style>
+  <g fill-opacity=".85"><ellipse cx="21" cy="20" rx="13" ry="17" fill="#8FA6D3"/><ellipse cx="34" cy="17" rx="12" ry="16" fill="#E39A86" fill-opacity=".75"/><ellipse cx="46" cy="23" rx="11" ry="14" fill="#DDB46C" fill-opacity=".75"/></g>
+  <path class="i" d="M4 33c12 5 40 5 48 0l8-5c3-1 4 2 2 4l-9 7C49 52 40 58 28 58S7 49 4 33Z"/>
 </svg>

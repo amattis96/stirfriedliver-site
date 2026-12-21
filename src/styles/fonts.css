@@ -1,0 +1,32 @@
+/* Fonts, all SIL OFL 1.1 and served by the site. LXGW WenKai (Chinese text) is loaded apart, in BaseLayout. */
+@import '@fontsource/averia-libre/latin-700.css';
+@import '@fontsource/zen-maru-gothic/latin-500.css';
+@import '@fontsource/zen-maru-gothic/latin-700.css';
+@import '@fontsource/zen-maru-gothic/latin-ext-500.css';
+@import '@fontsource/zen-maru-gothic/latin-ext-700.css';
+
+/* Ma Shan Zheng: only the slices holding the brush signs in data/site.ts, plus 完 (the end). */
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-display: swap;
+  src: url('@fontsource/ma-shan-zheng/files/ma-shan-zheng-113-400-normal.woff2') format('woff2');
+  unicode-range: U+7a3f; /* 稿 */
+}
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-display: swap;
+  src: url('@fontsource/ma-shan-zheng/files/ma-shan-zheng-115-400-normal.woff2') format('woff2');
+  unicode-range: U+65c5, U+6f2b, U+753b; /* 旅漫画 */
+}
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-display: swap;
+  src: url('@fontsource/ma-shan-zheng/files/ma-shan-zheng-117-400-normal.woff2') format('woff2');
+  unicode-range: U+5b8c; /* 完 */
+}
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-display: swap;
+  src: url('@fontsource/ma-shan-zheng/files/ma-shan-zheng-118-400-normal.woff2') format('woff2');
+  unicode-range: U+4f5c, U+4fe1, U+6211, U+9996; /* 作信我首 */
+}

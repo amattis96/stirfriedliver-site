@@ -1,10 +1,8 @@
 ---
-import '@fontsource-variable/bricolage-grotesque/standard.css';
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource/smiley-sans/chinese-simplified-400-italic.css';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
-import '../styles/patterns.css';
 import '../styles/global.css';
+import wenkai from 'lxgw-wenkai-webfont/lxgwwenkai-regular.css?url';
 
 import { site, type SectionKey } from '../data/site';
 import { absoluteSiteUrl, sitePath } from '../lib/urls';
@@ -16,14 +14,11 @@ interface Props {
   description?: string;
   section: SectionKey;
   canonicalPath: string;
+  /** Pages made for reading: on small screens the navigation stays at the top and leaves the bottom to the reader tools. */
+  reading?: boolean;
 }
 
-const {
-  title,
-  description = site.homeIntro,
-  section,
-  canonicalPath,
-} = Astro.props;
+const { title, description = site.homeIntro, section, canonicalPath, reading = false } = Astro.props;
 
 const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
 const canonicalUrl = absoluteSiteUrl(canonicalPath);
@@ -31,35 +26,63 @@ const faviconUrl = sitePath('/site/favicon.svg');
 ---
 
 <!doctype html>
-<html lang={site.language} data-section={section}>
+<html lang={site.language} data-section={section} data-reading={reading ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F8F8F5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1B1E2A" media="(prefers-color-scheme: dark)" />
     <title>{fullTitle}</title>
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href={faviconUrl} />
     <script is:inline>
+      // Theme: 'system' (default) follows the browser and keeps following it while the page is open.
+      // data-theme is the choice, data-scheme is what is painted: blending and icons read the second.
       (() => {
-        try {
-          const saved = localStorage.getItem('sfl-theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.dataset.theme = saved;
-          } else {
-            document.documentElement.dataset.theme = 'system';
-          }
-        } catch {
-          document.documentElement.dataset.theme = 'system';
-        }
+        const root = document.documentElement;
+        const night = matchMedia('(prefers-color-scheme: dark)');
+        const valid = (t) => (t === 'light' || t === 'dark' ? t : 'system');
+        const read = () => {
+          try { return valid(localStorage.getItem('sfl-theme')); } catch { return valid(root.dataset.theme); }
+        };
+        const paint = (theme) => {
+          const system = night.matches ? 'dark' : 'light';
+          root.dataset.theme = theme;
+          root.dataset.scheme = theme === 'system' ? system : theme;
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+            const own = m.media.includes('dark') ? 'dark' : 'light';
+            m.content = (theme === 'system' ? own : theme) === 'dark' ? '#1B1E2A' : '#F8F8F5';
+          });
+          dispatchEvent(new Event('sfl:theme'));
+        };
+        window.sflTheme = {
+          get: () => root.dataset.theme,
+          set(theme) {
+            try {
+              if (theme === 'system') localStorage.removeItem('sfl-theme');
+              else localStorage.setItem('sfl-theme', theme);
+            } catch { /* private mode: the choice lasts for this page */ }
+            paint(theme);
+          },
+        };
+        root.classList.add('js');
+        paint(read());
+        night.addEventListener('change', () => paint(root.dataset.theme));
+        addEventListener('storage', (e) => { if (e.key === 'sfl-theme' || e.key === null) paint(read()); });
+        addEventListener('pageshow', (e) => { if (e.persisted) paint(read()); });
       })();
     </script>
+    {/* Chinese text: a long list of small font slices, loaded without holding up the page */}
+    <link rel="stylesheet" href={wenkai} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={wenkai} /></noscript>
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-    <div class="paper-grain" aria-hidden="true"></div>
-    <SiteHeader currentSection={section} />
+    <a href="#main-content" class="skip">Skip to content</a>
+    <SiteHeader currentSection={section} currentPath={canonicalPath} />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>

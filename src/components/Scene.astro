@@ -1,0 +1,93 @@
+---
+/** A vignette: one alpha mask per wash, tinted with the pigments and really blended by the browser. */
+import type { SectionKey } from '../data/site';
+
+interface Manifest { w: number; h: number; layers: { src: string; tint: string; x: number; y: number; w: number; h: number }[] }
+interface Props { name: SectionKey }
+
+const files = import.meta.glob<string>('../assets/washes/*.webp', { eager: true, query: '?url', import: 'default' });
+const scenes = import.meta.glob<Manifest>('../assets/washes/*.json', { eager: true, import: 'default' });
+
+const ALT: Record<SectionKey, string> = {
+  home: 'An ink wok with five overlapping watercolour vapours rising from it',
+  work: 'A loaded ink brush across three overlapping washes',
+  journal: 'An ink sailing boat on green water under a yellow sun',
+  about: 'A black cat seen from behind at a rounded yellow window',
+  contact: 'An ink paper plane over violet and blue washes',
+};
+
+const { name } = Astro.props;
+const { w, h, layers } = scenes[`../assets/washes/${name}.json`];
+---
+
+<div class="scene" role="img" aria-label={ALT[name]} style={`aspect-ratio:${w}/${h}`}>
+  {layers.map((l) => {
+    const ink = l.tint === 'ink' || l.tint === 'lift';
+    return (
+      <i
+        class={ink ? l.tint : 'stain'}
+        data-section={ink ? undefined : l.tint}
+        style={`--src:url("${files[`../assets/washes/${l.src}`]}");left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`}
+      />
+    );
+  })}
+</div>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+
+  document.querySelectorAll<HTMLElement>('.scene').forEach(async (scene) => {
+    const layers = [...scene.querySelectorAll<HTMLElement>('i')];
+
+    /* Ink first, then each wash spreads. One pass, about a second, once the masks are here. */
+    const masks = layers.map((l) => {
+      const img = new Image();
+      img.src = l.style.getPropertyValue('--src').replace(/^url\(["']?|["']?\)$/g, '');
+      return img.decode().catch(() => undefined);
+    });
+    await Promise.race([Promise.all(masks), new Promise((r) => setTimeout(r, 1500))]);
+    scene.classList.add('wet');
+    let n = 0;
+    for (const l of layers) {
+      if (calm.matches) l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+      else if (!l.classList.contains('stain')) l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      else
+        l.animate([{ opacity: 0, transform: 'translateY(3%) scale(.9)' }, { opacity: 1, transform: 'none' }], {
+          duration: 720, delay: 60 + 60 * n++, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards',
+        });
+    }
+
+    /* Washes lean a few pixels towards the pointer, each by its own amount. Rests when the pointer does. */
+    const area = scene.closest<HTMLElement>('.opening') ?? scene;
+    const stains = layers.filter((l) => l.classList.contains('stain'));
+    let aim = [0, 0], now = [0, 0], frame = 0;
+    const drift = () => {
+      now = now.map((v, i) => v + (aim[i] - v) * 0.09);
+      stains.forEach((l, i) => {
+        const d = (i % 2 ? -1 : 1) * (5 + (i % 3) * 3);
+        l.style.translate = `${(now[0] * d).toFixed(2)}px ${(now[1] * d * 0.6).toFixed(2)}px`;
+      });
+      frame = Math.abs(aim[0] - now[0]) + Math.abs(aim[1] - now[1]) > 0.004 ? requestAnimationFrame(drift) : 0;
+    };
+    const lean = (x: number, y: number) => { aim = [x, y]; frame ||= requestAnimationFrame(drift); };
+    area.addEventListener('pointermove', (e) => {
+      if (calm.matches || !mouse.matches) return;
+      const r = area.getBoundingClientRect();
+      lean(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+    });
+    area.addEventListener('pointerleave', () => { if (!calm.matches) lean(0, 0); });
+  });
+</script>
+
+<style>
+  .scene { position: relative; width: 100%; margin-inline: auto; forced-color-adjust: none; }
+  i {
+    position: absolute; transform-origin: 50% 100%; background: var(--pigment); mix-blend-mode: var(--glazing);
+    -webkit-mask: var(--src) 0 0/100% 100% no-repeat; mask: var(--src) 0 0/100% 100% no-repeat;
+  }
+  :global([data-scheme='dark']) .stain { background: color-mix(in srgb, var(--pigment) 82%, #000); }
+  .ink { background: var(--china); mix-blend-mode: normal; }
+  .lift { background: var(--gouache); mix-blend-mode: normal; }
+  :global(html.js) .scene:not(.wet) i { visibility: hidden; }
+</style>

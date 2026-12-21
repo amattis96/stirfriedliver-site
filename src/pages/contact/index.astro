@@ -1,285 +1,41 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionStamp from '../../components/SectionStamp.astro';
-import CropMarks from '../../components/CropMarks.astro';
 import Icon from '../../components/Icon.astro';
-import { site } from '../../data/site';
+import Scene from '../../components/Scene.astro';
+import { SECTIONS, site } from '../../data/site';
 import { isSafeExternalUrl, sitePath } from '../../lib/urls';
 
-const approvedLinks = site.contactLinks.filter((link) => isSafeExternalUrl(link.url));
+const links = site.contactLinks.filter((link) => isSafeExternalUrl(link.url));
+const isMail = (url: string) => url.toLowerCase().startsWith('mailto:');
 ---
 
 <BaseLayout
   title="Contact"
-  description="Placeholder postcard contact page for the Stir Fried Liver demo portfolio."
+  description="Contact page of the Stir Fried Liver demo portfolio."
   section="contact"
   canonicalPath="/contact/"
 >
-  <section class="section-band contact-band">
-    <div class="container">
-      <div class="postcard-frame pattern-riso-stripes">
-        <div class="postcard plate">
-          <CropMarks />
-
-          <div class="postcard-grid">
-            <div class="postcard-message">
-              <div class="postcard-head">
-                <SectionStamp section="contact" size="md" showLabel={true} />
-                <span class="sfx-kicker">FANZINE POSTCARD</span>
-              </div>
-
-              <h1 class="display-title contact-title">Contact</h1>
-              <p class="contact-note">{site.contactNote}</p>
-
-              {approvedLinks.length > 0 ? (
-                <ul class="contact-links" role="list">
-                  {approvedLinks.map((link) => {
-                    const isMailto = link.url.toLowerCase().startsWith('mailto:');
-                    return (
-                      <li>
-                        <a
-                          href={link.url}
-                          class="btn btn-accent contact-link-btn"
-                          rel={isMailto ? undefined : 'noopener noreferrer'}
-                        >
-                          <span>{link.label}</span>
-                          {!isMailto && <Icon name="external" size={16} />}
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <div class="contact-placeholder-box" role="note">
-                  <span class="badge-demo">Channels pending</span>
-                  <p>
-                    Confirmed email or social links will be placed on this postcard once Andrew Chen approves them.
-                    No placeholder addresses or handles are published in this demo.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div class="postcard-address-side" aria-hidden="true">
-              <div class="postal-stamp-area">
-                <div class="postal-cancel-lines">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-                <div class="postal-stamp-box">
-                  <span class="postal-stamp-glyph" lang="zh-Hans">信</span>
-                  <span class="postal-stamp-label">POST</span>
-                </div>
-              </div>
-
-              <div class="address-lines">
-                <p class="address-heading">TO: {site.name}</p>
-                <span class="address-line"></span>
-                <span class="address-line"></span>
-                <span class="address-line short"></span>
-              </div>
-            </div>
-          </div>
+  <div class="wrap opening tall">
+    <div class="view">
+      <div class="copy">
+        <span class="zh" lang="zh-Hans" aria-hidden="true">{SECTIONS.contact.sign}</span>
+        <h1>Send a paper plane</h1>
+        <p>{site.contactNote}</p>
+        <div class="acts">
+          {links.map((link, i) => (
+            <a class:list={['btn sq', i === 0 ? 'vivid' : 'wash']} href={link.url} rel={isMail(link.url) ? undefined : 'noopener noreferrer'}>
+              {link.label}{!isMail(link.url) && <Icon name="external" size={18} />}
+            </a>
+          ))}
+          {links.length === 0 && (
+            <>
+              <a class="btn ink sq" href={sitePath('/work/')}>See the work</a>
+              <a class="btn wash sq" href={sitePath('/journal/')}>Read the journal</a>
+            </>
+          )}
         </div>
       </div>
-
-      <div class="contact-back-row">
-        <a href={sitePath('/')} class="btn">
-          <Icon name="arrow-left" size={18} />
-          <span>Back to Home</span>
-        </a>
-        <a href={sitePath('/work/')} class="btn">
-          <span>Browse Work</span>
-        </a>
-      </div>
+      <Scene name="contact" />
     </div>
-  </section>
+  </div>
 </BaseLayout>
-
-<style>
-  .contact-band {
-    padding-block: clamp(1.75rem, 5vw, 3.5rem);
-  }
-
-  .postcard-frame {
-    padding: clamp(0.65rem, 2vw, 1.15rem);
-    border: 2px solid var(--ink);
-    background-color: var(--paper-2);
-  }
-
-  .postcard {
-    position: relative;
-    background: var(--paper);
-    padding: clamp(1.25rem, 4vw, 2.5rem);
-  }
-
-  .postcard-grid {
-    display: grid;
-    gap: 2rem;
-  }
-
-  @media (min-width: 780px) {
-    .postcard-grid {
-      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
-      gap: 2.5rem;
-      align-items: stretch;
-    }
-  }
-
-  .postcard-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1.2rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .contact-title {
-    margin: 0;
-    font-size: clamp(2.25rem, 7vw, 3.9rem);
-    line-height: 0.96;
-  }
-
-  .contact-note {
-    margin: 0.95rem 0 0;
-    max-width: 54ch;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    color: var(--ink);
-  }
-
-  .contact-links {
-    list-style: none;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .contact-link-btn {
-    min-width: 140px;
-  }
-
-  .contact-placeholder-box {
-    margin-top: 1.5rem;
-    padding: 1rem 1.15rem;
-    border: 2px dashed var(--accent);
-    background: var(--paper-2);
-  }
-
-  .contact-placeholder-box p {
-    margin: 0.6rem 0 0;
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: var(--muted);
-  }
-
-  /* Decorative postcard right side */
-  .postcard-address-side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-top: 1.5rem;
-    border-top: 2px solid var(--ink);
-  }
-
-  @media (min-width: 780px) {
-    .postcard-address-side {
-      padding-top: 0;
-      padding-left: 2rem;
-      border-top: 0;
-      border-left: 2px solid var(--ink);
-    }
-  }
-
-  .postal-stamp-area {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .postal-cancel-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    width: 56px;
-  }
-
-  .postal-cancel-lines span {
-    display: block;
-    height: 2px;
-    background: var(--accent);
-    opacity: 0.7;
-    transform: rotate(-4deg);
-  }
-
-  .postal-stamp-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 78px;
-    height: 92px;
-    border: 2px dashed var(--accent);
-    outline: 2px solid var(--ink);
-    outline-offset: -6px;
-    background: var(--paper-2);
-    color: var(--accent);
-    transform: rotate(3deg);
-  }
-
-  .postal-stamp-glyph {
-    font-family: var(--font-zh-display);
-    font-size: 2rem;
-    font-style: italic;
-    line-height: 1;
-  }
-
-  .postal-stamp-label {
-    margin-top: 0.25rem;
-    font-family: var(--font-sfx);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-  }
-
-  .address-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-  }
-
-  .address-heading {
-    margin: 0;
-    font-family: var(--font-sfx);
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-  }
-
-  .address-line {
-    display: block;
-    height: 1px;
-    background: var(--line);
-    width: 100%;
-  }
-
-  .address-line.short {
-    width: 65%;
-  }
-
-  .contact-back-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-</style>

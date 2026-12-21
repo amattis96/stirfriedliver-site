@@ -1,226 +1,67 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import SectionStamp from '../../../components/SectionStamp.astro';
-import CropMarks from '../../../components/CropMarks.astro';
-import MediaImage from '../../../components/MediaImage.astro';
 import Icon from '../../../components/Icon.astro';
-import { site } from '../../../data/site';
-import { getAllJournal, formatDisplayDate, type JournalDoc } from '../../../data/content';
+import MediaImage from '../../../components/MediaImage.astro';
+import { formatDisplayDate, getAllJournal, type JournalDoc } from '../../../data/content';
+import { deriveSummary, renderSafeMarkdown } from '../../../lib/markdown';
 import { sitePath } from '../../../lib/urls';
-import { renderSafeMarkdown, deriveSummary } from '../../../lib/markdown';
 
 export async function getStaticPaths() {
-  const entries = await getAllJournal();
-  return entries.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  return (await getAllJournal()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
-interface Props {
-  entry: JournalDoc;
-}
+interface Props { entry: JournalDoc }
 
 const { entry } = Astro.props;
-const renderedBody = renderSafeMarkdown(entry.data.body);
-const metaDescription = entry.data.summary?.trim() || deriveSummary(entry.data.body);
-const credits = entry.data.credits ?? [];
+const { title, date, category, summary, image, imageAlt, caption, body, demoPlaceholder, credits = [] } = entry.data;
 ---
 
 <BaseLayout
-  title={`${entry.data.title} — Journal`}
-  description={metaDescription}
+  title={`${title} — Journal`}
+  description={summary?.trim() || deriveSummary(body)}
   section="journal"
   canonicalPath={`/journal/${entry.id}/`}
 >
-  <article class="entry-page">
-    <header class="entry-header pattern-watercolor">
-      <div class="container-reading">
-        <a href={sitePath('/journal/')} class="back-link">
-          <Icon name="arrow-left" size={18} />
-          <span>Back to Journal</span>
-        </a>
-
-        <div class="entry-meta">
-          <SectionStamp section="journal" size="sm" showLabel={true} />
-          <time datetime={entry.data.date}>
-            {formatDisplayDate(entry.data.date)}
-          </time>
-          {entry.data.category && (
-            <span class="entry-category">{entry.data.category}</span>
-          )}
-          {entry.data.demoPlaceholder && (
-            <span class="badge-demo">Demo example</span>
-          )}
-        </div>
-
-        <h1 class="display-title entry-title">{entry.data.title}</h1>
-        {entry.data.summary && (
-          <p class="entry-summary">{entry.data.summary}</p>
-        )}
+  <article class="wrap narrow">
+    <header class="opening">
+      <div class="copy">
+        <a class="back" href={sitePath('/journal/')}><Icon name="arrow-left" size={18} /> Journal</a>
+        <h1>{title}</h1>
+        {summary && <p>{summary}</p>}
+        <p class="meta">
+          <time datetime={date}>{formatDisplayDate(date)}</time>
+          {category && <span class="kind">{category}</span>}
+          {demoPlaceholder && <span class="badge">Demo placeholder, not by Andrew Chen</span>}
+        </p>
       </div>
     </header>
 
-    <div class="section-band">
-      <div class="container-reading">
-        <figure class="entry-figure plate">
-          <CropMarks />
-          <div class="entry-figure-frame">
-            <MediaImage
-              src={entry.data.image}
-              alt={entry.data.imageAlt}
-              sizes="(max-width: 760px) 94vw, 720px"
-              eager={true}
-              class="entry-cover-img"
-            />
-          </div>
-          {entry.data.caption && (
-            <figcaption class="entry-caption">{entry.data.caption}</figcaption>
-          )}
-        </figure>
+    <figure>
+      <div class="frame sq"><MediaImage src={image} alt={imageAlt} sizes="(max-width: 820px) 92vw, 732px" eager /></div>
+      {caption && <figcaption class="small muted">{caption}</figcaption>}
+    </figure>
 
-        <div class="entry-body prose" set:html={renderedBody} />
+    <div class="prose" set:html={renderSafeMarkdown(body)} />
 
-        {credits.length > 0 && (
-          <aside class="entry-credits plate" aria-label="Credits and attribution">
-            <h2 class="entry-credits-title">Credits &amp; attribution</h2>
-            <ul class="entry-credits-list" role="list">
-              {credits.map((credit) => (
-                <li>
-                  <strong>{credit.name}</strong> ({credit.role}) — {credit.license}
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
-
-        <nav class="entry-footer-nav" aria-label="Journal navigation">
-          <a href={sitePath('/journal/')} class="btn">
-            <Icon name="arrow-left" size={18} />
-            <span>All journal notes</span>
-          </a>
-        </nav>
-      </div>
-    </div>
+    {credits.length > 0 && (
+      <section class="credits" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <ul role="list">
+          {credits.map((c) => <li><strong>{c.name}</strong>, {c.role}<br /><span class="small muted">{c.license}</span></li>)}
+        </ul>
+      </section>
+    )}
   </article>
 </BaseLayout>
 
 <style>
-  .entry-header {
-    padding-block: clamp(1.25rem, 4vw, 2.75rem);
-    border-bottom: 2px solid var(--ink);
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    margin-bottom: 1rem;
-    font-weight: 700;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .back-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  .entry-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.85rem;
-    font-size: 0.9rem;
-    color: var(--muted);
-  }
-
-  .entry-category {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.15rem 0.55rem;
-    border: 1.5px solid var(--accent);
-    color: var(--accent);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .entry-title {
-    margin: 0.9rem 0 0;
-    font-size: clamp(2rem, 6vw, 3.35rem);
-    line-height: 1.04;
-  }
-
-  .entry-summary {
-    margin: 0.9rem 0 0;
-    font-size: 1.08rem;
-    line-height: 1.55;
-    color: var(--muted);
-    max-width: 60ch;
-  }
-
-  .entry-figure {
-    position: relative;
-    margin: 0 0 2rem;
-    padding: clamp(0.75rem, 2.5vw, 1.25rem);
-    background: var(--paper);
-  }
-
-  .entry-figure-frame {
-    border: 2px solid var(--ink);
-    background: var(--paper-2);
-    overflow: hidden;
-  }
-
-  :global(.entry-cover-img) {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  .entry-caption {
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
-    color: var(--muted);
-    line-height: 1.45;
-  }
-
-  .entry-body {
-    margin-bottom: 2.25rem;
-  }
-
-  .entry-credits {
-    margin: 2rem 0;
-    padding: 1.1rem 1.25rem;
-    background: var(--paper-2);
-  }
-
-  .entry-credits-title {
-    margin: 0 0 0.6rem;
-    font-size: 0.85rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-  }
-
-  .entry-credits-list {
-    margin: 0;
-    padding-left: 1.1rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--muted);
-  }
-
-  .entry-credits-list li + li {
-    margin-top: 0.35rem;
-  }
-
-  .entry-footer-nav {
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
-  }
+  article { padding-bottom: var(--s7); }
+  h1 { font-size: clamp(2.5rem, 1.5rem + 4vw, 4.25rem); }
+  .opening { padding-bottom: var(--s5); }
+  .frame :global(img) { width: 100%; }
+  figcaption { padding: var(--s3) 8px 0; }
+  .prose { margin-top: var(--s5); }
+  .kind { text-transform: capitalize; }
+  .credits { display: grid; gap: var(--s3); margin-top: var(--s6); padding-top: var(--s5); border-top: 1.5px solid var(--line); }
+  .credits h2 { font-size: var(--t-2); }
 </style>

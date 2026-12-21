@@ -1,134 +1,255 @@
-# Stir Fried Liver: Design System
+# Stir Fried Liver: Design System "Velatura"
 
-Stato: **bozza v0.1, concept approvato come punto di partenza** (18 dicembre 2026).
-Nessun file di brand definitivo: valori, timbri e icone sono da rifinire.
-Questo documento integra [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) e non ne modifica architettura o contratti; in caso di conflitto prevale il Technical Design finché non viene aggiornato.
+Stato: **v0.2, approvata e applicata al sito** (22 dicembre 2026). Sostituisce per intero "Passaporto di tavola" v0.1, scartato e consultabile nella cronologia Git.
+Questo documento integra [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md); in caso di conflitto prevale il Technical Design.
 
-Riferimento visivo: style tile interattiva "Passaporto di tavola" v0.1 (artifact privato del progetto, da esportare in `docs/` quando verrà condivisa con Andrew).
-
----
-
-## 1. Concept: "Passaporto di tavola"
-
-Il sito è un viaggio nei mondi del fumetto e dell'arte pop, stampato con una sola grammatica di produzione.
-
-- **Racconto (A, "Passaporto pop")**: ogni sezione è un "paese" del fumetto con un timbro proprio; muoversi nel sito significa collezionare timbri.
-- **Sistema (B, "La tavola")**: tutte le sezioni condividono gli stessi materiali di stampa: carta, china, retino, crocini di registro, matita blu non fotografica, barra CMYK. Per sezione cambiano solo **colore, retino, timbro e tono dei titoli**. Layout, griglia, testo e componenti restano comuni: personalità sì, carnevale no.
-- **Minimale, ma non piatto**: le tavole di Andrew sono protagoniste e hanno respiro, ma la superficie è materica (grana della carta, nero di china, bordi delle vignette con peso, titoli pieni). Da evitare l'estetica piatta pastello con font sottili.
-- I riferimenti (pop art, manga, Hugo Pratt, lianhuanhua…) sono **linguaggi**, non citazioni: non si riproducono personaggi, tavole o marchi altrui.
-
-### 1.1 Sezioni
-
-| Sezione | Timbro | Mondo pop | Traduzione nel design | Retino |
-|---|---|---|---|---|
-| Home | 首 | Copertina pop art | Testata da rivista, indice a linguette colorate verso le sezioni | Ben-day |
-| Work › Comics | 漫 | Manga | Retini, linee cinetiche, titoli SFX, elenco serie a vignette | Retino fine + linee cinetiche |
-| Work › Illustrations | 画 | Poster e serigrafia | Galleria a "manifesti", sigillo rosso come firma | Tratteggio diagonale |
-| Work › Sketchbook | 稿 | Taccuino, 未完成 | Quadretti a matita blu, nastro adesivo, layout più libero | Griglia |
-| Journal | 旅 | Carnet de voyage (alla Pratt) | Acquerello, mappe, didascalie, carta ingiallita | Macchia ad acquerello |
-| About | 我 | Lianhuanhua 连环画 | Biografia in tavole con didascalia sotto ogni immagine | Gabbia a vignette |
-| Contact | 信 | Posta dei lettori, fanzine | Cartolina, rosa risograph, timbro postale | Righe risograph |
+| Cosa | Dove |
+|---|---|
+| Prototipo di riferimento (copia congelata, non più da aggiornare) | [design/velatura/index.html](design/velatura/index.html) |
+| Token (fonte unica dei valori) | [src/styles/tokens.css](../src/styles/tokens.css) |
+| Stili condivisi | [src/styles/global.css](../src/styles/global.css) |
+| Barra, goccia e tema | [src/components/SiteHeader.astro](../src/components/SiteHeader.astro) |
+| Vignette | [src/components/Scene.astro](../src/components/Scene.astro), maschere in `src/assets/washes/` |
+| Inchiostro in acqua | [src/lib/ink.ts](../src/lib/ink.ts), usato da [WorkCard.astro](../src/components/WorkCard.astro) |
+| Generatore delle opere segnaposto | [scripts/generate-placeholders.ts](../scripts/generate-placeholders.ts) |
+| Generatore di macchie e vignette | [scripts/generate-washes.ts](../scripts/generate-washes.ts) |
+| Controllo dei contrasti | [scripts/check-contrast.ts](../scripts/check-contrast.ts) |
 
 ---
 
-## 2. Colore e temi
+## 1. L'idea
 
-Temi nativi **Sistema / Chiaro / Scuro**: default `prefers-color-scheme`, scelta manuale persistita lato client, nessun flash al caricamento. Il tema scuro è la "tavola notturna": cambiano fondi e testi, **le immagini delle opere non vengono mai alterate** (niente filtri o inversioni).
+In pittura la **velatura** è uno strato di colore trasparente steso su un altro già asciutto: dove si sovrappongono nasce un terzo colore. È il nostro equivalente del Liquid Glass. Il vetro di Apple *rifrange* ciò che ha sotto; il nostro materiale lo *mescola*.
 
-### 2.1 Neutri
+Tre parole guida: **bagnato, inchiostrato, accogliente**.
+
+### 1.1 Direzioni valutate
+
+| Direzione | Pro | Perché sì o no |
+|---|---|---|
+| Vetro liquido con texture ad acquerello | Effetto immediato | No: la texture sarebbe un adesivo sul vetro di qualcun altro, e la rifrazione via SVG in `backdrop-filter` non è affidabile fra i browser |
+| Taccuino illustrato: carta, schizzi, scrittura a mano ovunque | Caldo, vicino a Pratt | No: decorazione senza sistema, compete con le tavole e stanca nella lettura |
+| **Velatura: il colore si mescola dove i piani si toccano** | Un solo principio spiega colore, navigazione e movimento | **Sì**: è pittorica nella sostanza e usa `mix-blend-mode`, supportato da tutti i browser attuali |
+
+### 1.2 Cosa prendiamo dai riferimenti
+
+Sono linguaggi, non fonti da copiare: nessun personaggio, tavola o marchio altrui entra nel sito.
+
+- **Tim Sale**: grandi masse nere piene al posto dei contorni; notti blu, mai nere; una luce sottile sul bordo.
+- **Hugo Pratt**: acquerello lasciato respirare, bianco della carta come colore, segno veloce.
+- **Katsuhiro Otomo**: precisione, e un solo colore saturo che guida l'occhio.
+
+---
+
+## 2. I quattro strati
+
+L'ordine è una regola, non un suggerimento.
+
+| Strato | Contiene | Regole |
+|---|---|---|
+| **1. Carta** | Fondo e macchie d'acquerello | Le macchie stanno sempre dietro, sono decorative (`aria-hidden` o pseudo-elementi) |
+| **2. Opera** | Tavole, illustrazioni, foto | Mai filtri, tinte, fusioni o ritagli, in nessun tema. Si arrotonda la cornice, non la tavola |
+| **3. China** | Testo, icone, masse nere | Porta la leggibilità. È il colore dell'azione principale |
+| **4. Velatura** | Barra di navigazione, strumenti del lettore, menu | Solo comandi. **Mai velatura su velatura**, mai per card o testi lunghi |
+
+Il quarto punto segue l'indicazione di Apple, che riserva Liquid Glass allo strato funzionale di controlli e navigazione, sopra i contenuti ([HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials)).
+
+**Regola d'oro: quando arriva un'opera, l'acquerello si fa da parte.** In un episodio aperto non ci sono macchie: solo carta, tavola e comandi.
+
+### 2.1 Ricetta della velatura
+
+1. **Velo**: `--veil`, carta all'84% (chiaro) o notte all'86% (scuro).
+2. **Umido**: `backdrop-filter: blur(9px) saturate(1.7)`. Poco sfocato: sotto si deve intuire il colore.
+3. **Bordo di pigmento**: filetto più alone interno in `--pigment`. È il colore che si accumula sul margine quando la macchia asciuga, e sostituisce il riflesso speculare del vetro.
+4. **Goccia**: la voce attiva è una goccia di pigmento. Al passaggio del mouse su un'altra voce se ne forma una seconda, che accanto alla prima ne copre il bordo e si mescola: `multiply` di giorno, `screen` di notte. Al clic i due pigmenti scorrono insieme verso la nuova voce e il vecchio si asciuga (§8).
+
+---
+
+## 3. Colore
+
+### 3.1 Neutri
 
 | Token | Chiaro | Scuro | Uso |
 |---|---|---|---|
-| `--paper` | `#F6F2EA` | `#121317` | Fondo pagina |
-| `--paper-2` | `#EDE7DA` | `#1C1E24` | Superfici secondarie |
-| `--ink` | `#121317` | `#F1ECE2` | Testo, bordi, icone (16.6:1) |
-| `--muted` | `#5E5A52` | `#A8A397` | Testo secondario (6.2:1 / 7.4:1) |
-| `--line` | `rgba(18,19,23,.18)` | `rgba(241,236,226,.18)` | Filetti |
-| `--pencil` | `#6FC3DF` | `#6FC3DF` | Matita blu: focus, bozze, stati "in lavorazione" (mai testo) |
+| `--paper` | `#F8F8F5` | `#1B1E2A` | Fondo. Carta cotone, non crema; notte blu, non nera |
+| `--paper-2` | `#EEEFED` | `#262A39` | Cornici, stati disattivati |
+| `--ink` | `#23252F` | `#ECEBF0` | Testo e masse |
+| `--muted` | `#5A5D6C` | `#ABAEBF` | Testo secondario |
 
-### 2.2 Accento per sezione
+### 3.2 Un pigmento per sezione
 
-Ogni sezione espone `--accent` (testo e bordi, AA garantito) e `--accent-fill` (superfici e retini, nessun requisito di testo).
+Le sezioni sono cinque: **Home, Work, Journal, About, Contact**. Ogni pigmento ha quattro diluizioni.
 
-| Sezione | Colore | `--accent` chiaro | Contrasto | `--accent` scuro | Contrasto |
+| Sezione | Pigmento | `--wash` | `--pigment` | `--deep` | `--vivid` |
 |---|---|---|---|---|---|
-| Home | Giallo pop | `#806200` (fill `#F2C230`) | 5.1:1 | `#F2C94C` | 11.7:1 |
-| Comics | Indaco tankōbon | `#3D4FC4` | 6.0:1 | `#9AA6FF` | 8.2:1 |
-| Illustrations | Vermiglio 朱 | `#B8321F` | 5.4:1 | `#FF7A66` | 7.3:1 |
-| Sketchbook | Blu matita | `#1F6E8C` (fill `#8FD3EA`) | 5.1:1 | `#8FD6EE` | 11.5:1 |
-| Journal | Ocra-seppia | `#8C5A1E` | 5.2:1 | `#E0A35C` | 8.5:1 |
-| About | Giada 翠 | `#22775A` | 4.9:1 | `#6BD3A8` | 10.2:1 |
-| Contact | Rosa risograph | `#C42D63` | 4.8:1 | `#FF7FA8` | 7.8:1 |
+| Home 首 | Azzurro di china | `#DCE4F3` / `#2B3652` | `#8FA6D3` / `#5F78AE` | `#3E5590` / `#B4C6EE` | `#2F5BD0` / `#82A4FF` |
+| Work 作 | Cinabro | `#F7DFD8` / `#4A3231` | `#E39A86` / `#B06A5A` | `#94402E` / `#F0B8A8` | `#C93A21` / `#FF8E75` |
+| Journal 旅 | Verderame | `#D3E9E4` / `#24403F` | `#7DB8AC` / `#4A877D` | `#1F665B` / `#9AD6CA` | `#0A7A69` / `#4FD0B8` |
+| About 我 | Miele | `#F4E6C8` / `#443A28` | `#DDB46C` / `#A07F42` | `#775211` / `#E8CB92` | `#955F00` / `#F0B84A` |
+| Contact 信 | Malva | `#EEDFEF` / `#3F3047` | `#C598C6` / `#8D6592` | `#7A427E` / `#DDB9E0` | `#A33BAB` / `#E595EC` |
 
-Contrasti calcolati (WCAG 2.x) su `--paper` del rispettivo tema. Ogni modifica va ricalcolata; l'accento non è mai l'unico segnale di stato (serve anche forma, testo o icona).
+- **wash**: riempimenti. **pigment**: macchie e bordi, mai testo. **pigment-2**: il compagno con cui si mescola in acqua. **deep**: testo e link. **vivid**: la goccia pura.
+- **Il saturo è raro.** `--vivid` serve solo per focus, errori e al massimo un invito all'azione per vista.
+- **Comics, Illustrations e Sketchbook** restano dentro Work e usano il cinabro a tre carichi (100%, 70%, 45%). Si distinguono per nome e impaginazione, non per una nuova tinta.
+- Un secondo pigmento può comparire in una sezione solo come ospite, per mescolarsi con quello di casa.
 
----
+### 3.3 Temi
 
-## 3. Tipografia
+Tre scelte: **System** (predefinita), **Light** e **Dark**, senza lampeggi al caricamento. System segue il browser anche a pagina aperta, quando il dispositivo passa da giorno a notte; Light e Dark restano salvate sul dispositivo (`sfl-theme`) e valgono anche nelle altre schede aperte. Tornare a System cancella la preferenza salvata.
 
-Tutti i font sono **SIL OFL 1.1**, self-hosted in `public/site/fonts/` (niente CDN di terze parti in produzione), con `font-display: swap`. Licenze verificate il 18/12/2026 su Fontsource/Google Fonts.
+Di giorno i pigmenti sottraggono luce alla carta (`multiply`); di notte la aggiungono (`screen`), come gouache su carta blu. Le vignette del sito sono maschere tinte via CSS, quindi un solo file per i due temi; **le opere di Andrew hanno una sola versione**, uguale in entrambi.
 
-| Ruolo | Font | Assi / pesi | Note |
-|---|---|---|---|
-| Testo e titoli di pagina | [Bricolage Grotesque](https://fontsource.org/fonts/bricolage-grotesque) | opsz 12–96, wdth 75–100, wght 200–800 | Testo: opsz ~14, 400. Titoli: opsz 96, wdth 75, 800 |
-| Titoli SFX / onomatopee | [Anybody](https://fontsource.org/fonts/anybody) | wdth 50–150, wght 100–900 | L'asse width si anima per l'effetto "stirato" |
-| Cinese, testo | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai) | 300 / 500 | Kaishu morbido per i brani esplicativi |
-| Cinese, titoli e timbri | [Smiley Sans 得意黑](https://fontsource.org/fonts/smiley-sans) | 400 obliquo | Nome riservato "Smiley"/"得意黑": le versioni subsettate vanno servite con un nome di famiglia diverso |
-| Cinese, ripiego | Noto Sans SC / Noto Serif SC | | Fallback di copertura |
-
-### 3.1 Cinese
-
-- Andrew **scrive in cinese semplificato**: ogni brano porta `lang="zh-Hans"` (lettori di schermo, sillabazione, selezione del font via `:lang(zh-Hans)`).
-- Parole spiegate: `<ruby>` con pinyin in `<rt>`, nel font del testo latino.
-- Prestazioni: WenKai completo pesa ~7 MB per peso. Servire **blocchi `unicode-range`** (approccio Fontsource) o subset per pagina generato in build; il font cinese si scarica solo dove c'è testo cinese.
+`data-theme` è la scelta, `data-scheme` è il tema effettivamente dipinto: fusioni e carichi seguono il secondo, l'icona nella barra la prima. Li scrive un solo script in testa alla pagina.
 
 ---
 
-## 4. Movimento
+## 4. Forma
 
-Requisito: le pagine devono sembrare vive **su ogni dispositivo**, senza compromettere l'accessibilità. Due registri:
+- **Solo superellissi**: `corner-shape: squircle`. Nessuno spigolo vivo nell'interfaccia; dentro le opere decide l'autore.
+- **Concentricità**: raggio interno = raggio esterno − spazio, con minimo `--r-min` (6px).
 
-| | Registro pieno | Registro quieto |
+```css
+.sq    { border-radius: calc(var(--r) * var(--sq)); corner-shape: squircle; }
+.inner { --r: max(calc(var(--r-outer) - var(--gap)), var(--r-min)); }
+```
+
+- **Perché 1,84**: a parità di raggio uno squircle sembra meno tondo di un arco. Sulla diagonale il rapporto è (1 − 2^−½) / (1 − 2^−¼) ≈ 1,84. Moltiplicando entrambi i raggi per lo stesso valore, lo spazio fra i bordi resta uguale anche in curva.
+- **Supporto**: Chrome 139 e Safari 27.3; Firefox solo in anteprima (MDN browser-compat-data 8.1.14, 17/12/2026). Altrove si vede un normale angolo circolare, ugualmente concentrico.
+
+| Token | Valore | Uso |
 |---|---|---|
-| Quando | Default | `prefers-reduced-motion: reduce` |
-| Ingresso contenuti | Vignette che scorrono e si assestano | Rivelazione a inchiostro (`clip-path`), nessuno spostamento |
-| Titoli SFX | Stiramento sull'asse width | Variazione di peso o colore |
-| Cambio pagina | "Girata di tavola" | Dissolvenza con timbro |
-| Retini | Si muovono con lo scroll | Cambiano densità |
-
-Regole:
-
-- Il registro quieto **sostituisce** il pieno, non lo spegne: niente movimenti ampi, parallasse o rotazioni, ma la pagina resta animata.
-- Ogni animazione automatica oltre 5 s ha un comando di pausa (WCAG 2.2.2); nessun lampeggio oltre 3 Hz (WCAG 2.3.1).
-- Nessuna dipendenza dall'hover: inneschi da scroll e tap; l'hover è solo un extra.
-- Si animano solo `transform`, `opacity`, `clip-path` e assi variabili dei font.
-- Il contenuto non dipende mai dall'animazione: senza supporto, senza JS o in pausa la pagina è completa. Nessuno scroll hijacking (TECHNICAL_DESIGN §1.6).
-- Tecnologie CSS native, senza librerie: animazioni guidate dallo scroll (Baseline da ottobre 2026: Chrome 115, Safari 26, Firefox 159) e View Transitions tra documenti (Baseline dall'8/12/2026: Chrome 126, Safari 18.2, Firefox 162), sempre con `@supports` come miglioramento progressivo.
+| `--r-sheet` | 36px | Lettore, finestre |
+| `--r-panel` | 28px | Cornici, card |
+| Barra / goccia | 26px / 20px | Spazio di 6px |
+| `--r-control` | 18px | Pulsanti e campi |
 
 ---
 
-## 5. Icone e componenti base
+## 5. Spazio
 
-- **Timbri di sezione**: carattere cinese in Smiley Sans dentro un sigillo con bordo dell'accento, ruotato di -8°. Sempre affiancati dall'etichetta inglese. Disegnati da noi; una versione a mano di Andrew è un'evolutiva futura.
-- **Icone di servizio** (menu, frecce, tema, chiudi, trascrizione balloon): tratto 2–2.4 px, terminali arrotondati, `currentColor`. Base di partenza: un set open (Lucide o Phosphor) ridisegnato con questo tratto.
-- **Area toccabile**: minimo 44 px per i comandi principali (24 px assoluto, WCAG 2.5.8).
-- **Pulsante**: bordo 2 px china, ombra piena 4 px dell'accento invece dei gradienti; premuto = traslazione di 4 px ("affonda" nella carta).
-- **Focus**: anello doppio, china 2 px più matita blu esterna, sempre visibile e mai rimosso. La sola matita blu sulla carta non raggiunge 3:1 (WCAG 1.4.11), quindi la china garantisce il contrasto e la matita il carattere.
-- **Crocini di registro**: elemento decorativo comune (`aria-hidden`) agli angoli dei blocchi principali.
+Scala con ragione di circa 1,6: `4 8 12 20 32 52 84 136`. Gli intervalli crescono in fretta, così i gruppi si leggono senza riquadri né filetti.
+
+- Contenuto fino a 1200px, testo fino a 62 caratteri per riga, margini laterali da 16 a 64px.
+- Il vuoto è carta bianca: non va riempito con altre macchie. **Una scena per schermata.**
 
 ---
 
-## 6. Accessibilità (integrazione a TECHNICAL_DESIGN §1.6)
+## 6. Tipografia
 
-- Contrasto AA per ogni token in entrambi i temi; supporto `forced-colors`.
-- **Trascrizione testuale dei balloon** per ogni episodio, apribile a richiesta: serve ai lettori di schermo, alla SEO e alle traduzioni. Da valutare come campo del contratto dati Work (richiede aggiornamento di TECHNICAL_DESIGN §1.5.1 prima dell'implementazione).
-- Testo alternativo obbligatorio nello schema CMS; mobile-first da 320 px, zoom 200%.
+Tutti i font sono SIL OFL 1.1 e disponibili su Fontsource (verificato il 21/12/2026). Sono serviti dal sito: Fontsource per i primi due e per Ma Shan Zheng (solo i ritagli con i segni usati), `lxgw-wenkai-webfont` per il cinese, diviso in circa cento ritagli scaricati solo se servono. Il prototipo usa Google Fonts.
+
+| Ruolo | Font | Perché |
+|---|---|---|
+| Titoli | **Averia Libre** 700 | Nasce dalla media di centinaia di caratteri sovrapposti: una velatura fatta di lettere, con bordi da inchiostro assorbito |
+| Testo e interfaccia | **Zen Maru Gothic** 500, 700 | Terminali tondi come gli angoli, struttura seria, regge i testi lunghi |
+| Cinese, testo | **LXGW WenKai** | Confermato dalla v0.1 |
+| Cinese, segni di sezione | **Ma Shan Zheng** | A pennello; solo i segni di sezione, di stanza e 完, quindi un subset minimo |
+
+- Titolo d'apertura da 44 a 84px, titoli da 32 a 48px, testo 17px con interlinea 1,65, minimo 13px.
+- Niente maiuscole spaziate, niente etichette sopra ogni titolo, niente corsivi simulati.
+- Il cinese porta `lang="zh-Hans"`. Zen Maru Gothic è giapponese: per `:lang(zh-Hans)` va sempre impostato WenKai, altrimenti alcuni caratteri avrebbero forme giapponesi.
 
 ---
 
-## 7. Decisioni aperte
+## 7. Componenti
 
-1. Rifinitura di timbri e icone (bozze nella style tile).
-2. Nome definitivo dei token CSS e loro posizione in `src/styles/`.
-3. Trascrizione dei balloon: campo dati sì/no e formato.
-4. Presentazione del concept ad Andrew, che preferisce uno stile minimale: proporlo come "tavole protagoniste e molto respiro".
+| Componente | Anatomia | Stati |
+|---|---|---|
+| **Barra** | Velatura, 5 voci, comando tema. In alto oltre 51,25em (820px con testo normale), in basso sotto. La soglia in `em` fa scattare la barra bassa anche con caratteri molto ingranditi, sempre senza menu a scomparsa. Nelle pagine di lettura su schermo piccolo sta in cima e lascia il fondo agli strumenti | Attiva: goccia, grassetto e `aria-current`. Hover con mouse: seconda goccia. Focus: solo anello, nessun movimento |
+| **Tema** | Pulsante con l'icona della scelta; apre un foglio di carta piena, non di velatura, con tre opzioni | Radio nativi: frecce per scegliere, Esc per chiudere. Con il mouse si chiude alla scelta |
+| **Pulsante china** | Massa `--ink`. L'azione principale | Hover: il pigmento trabocca di 5px. Premuto: scende di 2px |
+| **Pulsante acqua** | `--wash` + `--deep`. Secondario | Come sopra |
+| **Pulsante linea** | Solo contorno. Annulla, terziario | Come sopra |
+| **Pulsante goccia** | `--vivid`. Al massimo uno per vista | Come sopra |
+| **Card opera** | Cornice con filetto (di giorno carta su carta, senza filetto si perde) e titolo. A riposo nessuna macchia: dietro c'è acqua | Hover: l'inchiostro si allarga dietro la card e segue il mouse. Focus: solo anello |
+| **Strumenti del lettore** | Velatura sul fondo: precedente, pagina, successiva, trascrizione | Pulsanti da 48px. Agli estremi `aria-disabled`, così il focus non si perde. «n of 6» è uno stato annunciato. Compaiono solo con una tavola a schermo e se le tavole sono più di una |
+| **Filtro** | Acqua; selezionato in `--deep`. Sono link: ogni stanza di Work ha il suo indirizzo | `aria-current` |
+| **Campo** | Contorno `--muted`, etichetta sempre visibile | Errore: `--vivid` del cinabro, più testo e icona |
+
+**Icone**: tratto 2,2px, terminali tondi, `currentColor`. **Aree toccabili**: almeno 44px, 48 nella barra.
+
+---
+
+## 8. Movimento: l'acqua scorre, poi asciuga
+
+Il movimento risponde a un gesto o accompagna un ingresso, una volta sola. Niente gira in continuo.
+
+| Momento | Pieno | `prefers-reduced-motion` |
+|---|---|---|
+| Hover su una voce | Dopo 50ms la seconda goccia appare in 220ms; attraversare la barra di corsa non la accende | Dissolvenza, 160ms |
+| Cambio voce | Il bordo davanti arriva in 280ms, quello dietro in 460ms: il ritardo la rende liquida. Il vecchio pigmento segue, si mescola e svanisce. Fra una pagina e l'altra la nuova riparte da dove si trovava la goccia | Dissolvenza sul posto, 160ms |
+| Cambio voce da tastiera | Istantaneo | Istantaneo |
+| Ingresso della vignetta | Prima la china (260ms), poi ogni macchia si espande in 720ms, a 60ms una dall'altra | Dissolvenza, 200ms |
+| Testo d'apertura | Sale di 10px in 420ms, a 50ms una riga dall'altra | Nessuno |
+| Mouse sull'apertura | Le macchie si spostano di pochi pixel, ognuna per conto suo; si fermano con il mouse | Nessuno |
+| Mouse su una card | Dopo 60ms l'inchiostro entra dal punto in cui arriva il mouse e in circa un secondo si allarga dietro la card: **una sola macchia**, che ne segue il contorno. Si gonfia verso il puntatore, si lascia trascinare con un po' di ritardo e poi riprende forma; il secondo pigmento si raccoglie vicino al mouse. All'uscita si ritira sotto la card | Macchia ferma, dissolvenza 260ms |
+| Card su touch | La stessa macchia, una volta, dietro la card che arriva a metà schermo | Nessuno |
+| Pressione | 140ms | Nessuno |
+| Cambio tema | Dissolvenza, 450ms | Istantaneo |
+
+- Tutto è **interrompibile**: un nuovo clic riparte dal punto in cui si trova la goccia.
+- Si animano opacità, traslazione e scala. Unica eccezione le due gocce, che muovono `left` e `right`: scalarle deformerebbe gli angoli. Sono fuori dal flusso, quindi non spostano altro.
+- L'inchiostro è una simulazione di fluido (WebGL2): l'acqua lo muove, ma una forza lo richiama sempre al contorno della card, quindi resta raccolto: niente schizzi. Svanisce prima dei testi. Quando si ferma non consuma nulla. Senza WebGL2 o JavaScript resta la macchia ferma.
+- Su touch non c'è goccia di hover nella barra: al tocco parte solo il cambio voce.
+- Nessuno scroll forzato, nessun contenuto che dipende dal movimento.
+
+---
+
+## 9. Accessibilità
+
+`npm run check:contrast` verifica i token in entrambi i temi e fallisce sotto soglia. I casi peggiori sono inclusi:
+
+- testo su velatura con dietro un'opera **tutta nera** o **tutta bianca**;
+- testo sulla goccia attiva nelle stesse condizioni;
+- testo dove si sovrappongono **le due gocce meno favorevoli**;
+- testo su una macchia dipinta a pieno carico.
+
+Altre regole:
+
+- Focus: anello `--vivid` da 3px, staccato di 3px, almeno 3:1 sulla carta. **Sopra un'opera** il focus resta dentro la velatura.
+- Il colore di sezione non è mai l'unico segnale: lo accompagnano nome, peso o `aria-current`.
+- `prefers-reduced-transparency`, `prefers-contrast: more` e assenza di `backdrop-filter`: la velatura diventa carta piena.
+- `forced-colors`: spariscono gocce e macchie, tornano i bordi di sistema.
+- Dove si sovrappongono le macchie di due card non va messo testo.
+- Tutto ciò che si trascina si può anche toccare e posare, o spostare con le frecce.
+
+### 9.1 Prove, 22 dicembre 2026
+
+| Prova | Dove | Esito |
+|---|---|---|
+| Contrasti, entrambi i temi (parte di `npm run build`) | Token | Superata |
+| 12 pagine a 320, 375, 640, 821, 1024 e 1280px: niente scorrimento orizzontale, un solo `h1`, titoli in ordine, aree da 44px | Sito | Superata |
+| Tema: System che cambia a pagina aperta, Light e Dark forzati, ritorno a System | Sito | Superata |
+| Goccia fra pagine, strumenti del lettore, trascrizione | Sito | Superata |
+| Inchiostro: due temi, tocco emulato, zero fotogrammi a riposo, acqua pulita all'uscita | Sito | Superata |
+| Percorso base di GitHub Pages (`SITE_BASE`) | Sito | Superata |
+| Movimento ridotto, trasparenza ridotta, contrasto elevato, colori forzati | Prototipo | Superata |
+| **Safari come app, Firefox, telefono reale, VoiceOver** | Sito | **Da fare** prima della pubblicazione |
+
+---
+
+## 10. Immagini del sito
+
+Macchie e vignette sono **originali**, generate da codice in modo deterministico. Il modello è ottico: ogni strato ha una densità di pigmento, con bordo carico, fioriture e grana della carta, e gli strati si moltiplicano come le velature vere.
+
+- **Vignette**: wok, pennello, barca, gatto, aeroplanino. Una per sezione, divisa in una maschera per macchia più china e lumi: il browser le tinge e le fonde davvero, e ogni macchia può muoversi da sola.
+- **Macchie** (WebP, solo trasparenza): una maschera colorata via CSS con il pigmento della sezione. Un file serve cinque sezioni e due temi.
+- Peso da rispettare: massimo 260 KB per l'intera vignetta d'apertura (oggi la più pesante, il wok) e 165 KB per macchia. I file valgono per entrambi i temi.
+- **Opere segnaposto** (`public/media/placeholder-*.webp`): 14 tavole a china e acquerello che sostituiscono quelle della v0.1, con testi alternativi e descrizioni riscritti.
+- Sono segnaposto dignitosi: quando Andrew vorrà disegnare le proprie, basterà sostituire i file.
+
+---
+
+## 11. Adozione
+
+Completata il 22 dicembre 2026: fondamenta, guscio, Home e Work, lettore, Journal, About, Contact, 404. Gli indirizzi delle pagine non sono cambiati. Sono usciti `patterns.css`, `CropMarks`, `SectionStamp`, `ThemeToggle`, Bricolage, Anybody e Smiley Sans.
+
+Per ogni modifica futura: contrasti verdi, prova a 320px e con zoom al 200%, tastiera, movimento ridotto.
+
+---
+
+## 12. Decisioni aperte
+
+1. Il wok come immagine d'apertura: gioca sul nome del sito, ma deve piacere ad Andrew.
+2. Logotipo: ora è testo in Averia Libre. Una scritta a pennello di Andrew sarebbe l'ideale.
+3. Trascrizione dei balloon come campo dati (aperta dalla v0.1, tocca TECHNICAL_DESIGN §1.5.1).

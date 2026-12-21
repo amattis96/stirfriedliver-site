@@ -5,8 +5,8 @@
   "category": "comic",
   "demoPlaceholder": true,
   "cover": {
-    "src": "/media/demo-comic-cover.webp",
-    "alt": "Illustrated cover showing a folded white paper boat floating beneath a bright moon on indigo water."
+    "src": "/media/placeholder-comic-cover.webp",
+    "alt": "Ink and watercolour cover: a white paper boat on deep blue water beneath a large pale moon."
   },
   "credits": [
     {
@@ -15,7 +15,7 @@
       "license": "Original synthetic placeholder generated for this prototype — not by Andrew Chen."
     }
   ],
-  "intro": "A short sequential reading demo designed for mobile screens. Scroll down to read panel by panel; expand any panel's **Transcript & notes** drawer to see how accessible dialogue descriptions work.",
+  "intro": "A short sequential reading demo designed for mobile screens. Scroll down to read panel by panel; expand any panel's **Transcript & notes** drawer to read an accessible description of the scene.",
   "sections": [
     {
       "heading": "I. Departure",
@@ -24,27 +24,27 @@
       "pages": [
         {
           "image": {
-            "src": "/media/demo-comic-01.webp",
-            "alt": "A small paper boat rests on a wet riverbank beside tall reeds under light morning rain.",
+            "src": "/media/placeholder-comic-01.webp",
+            "alt": "A small paper boat rests on a green riverbank between tall reeds, under light rain.",
             "caption": "Panel 1 — The wet bank."
           },
-          "description": "Caption box: \"Before dawn, someone leaves a folded boat on the wet bank.\" The river is still and pale indigo."
+          "description": "Wordless panel. Rain falls on a green bank. Someone has left a folded boat among the reeds, just above the dark water."
         },
         {
           "image": {
-            "src": "/media/demo-comic-02.webp",
-            "alt": "The paper boat surges into blue water with dynamic speed lines and a large yellow SPLASH sound effect.",
+            "src": "/media/placeholder-comic-02.webp",
+            "alt": "The paper boat tips over the crest of a green wave, with drops of spray in a yellow sky.",
             "caption": "Panel 2 — Catching the current."
           },
-          "description": "Sound effect: \"SPLASH!\" Speed lines carry the boat rightward across the current."
+          "description": "Wordless panel. The current lifts the boat and tilts it back. Black brush strokes follow the curve of the waves."
         },
         {
           "image": {
-            "src": "/media/demo-comic-03.webp",
-            "alt": "Seen from inside a dark stone bridge arch, the paper boat floats toward bright halftone daylight.",
+            "src": "/media/placeholder-comic-03.webp",
+            "alt": "Seen from inside a black stone arch, the paper boat floats toward warm yellow and orange light.",
             "caption": "Panel 3 — Beneath the stone arch."
           },
-          "description": "Caption box: \"Under the stone arch, the city falls quiet enough to hear the tide.\""
+          "description": "Wordless panel. The bridge is one black mass. Beyond the arch, the sky is yellow above an orange horizon."
         }
       ]
     },
@@ -55,27 +55,27 @@
       "pages": [
         {
           "image": {
-            "src": "/media/demo-comic-04.webp",
-            "alt": "The paper boat sails past distant harbor cranes silhouetted against a large vermilion sun.",
+            "src": "/media/placeholder-comic-04.webp",
+            "alt": "The paper boat sails past two black harbour cranes set against a large red sun.",
             "caption": "Panel 4 — Harbor horizon."
           },
-          "description": "Caption box: \"Harbor lights open ahead.\" Cranes frame the horizon above dark blue water."
+          "description": "Wordless panel. The sun sets behind the cranes and leaves a red reflection on violet blue water."
         },
         {
           "image": {
-            "src": "/media/demo-comic-05.webp",
-            "alt": "A two-beat panel pairing a close-up of the boat prow near a glowing lantern with a dialogue balloon.",
+            "src": "/media/placeholder-comic-05.webp",
+            "alt": "Close view of the paper boat at night, under a glowing yellow lantern, with a ferry far away.",
             "caption": "Panel 5 — Ferry wake."
           },
-          "description": "Speech bubble: \"Wait for the ferry wake — it carries paper farthest.\""
+          "description": "Wordless panel. The lantern opens a warm circle in the blue night. A small ferry crosses the horizon on the left."
         },
         {
           "image": {
-            "src": "/media/demo-comic-06.webp",
-            "alt": "A tiny paper boat drifts on calm morning water beneath a golden sun with a red END stamp.",
+            "src": "/media/placeholder-comic-06.webp",
+            "alt": "A tiny paper boat drifts on calm green water beneath a pale sun.",
             "caption": "Panel 6 — Quiet release."
           },
-          "description": "Final panel marked with a vermilion stamp reading \"END · 完\". No dialogue."
+          "description": "Wordless panel. The water is still, a single gull passes and the boat is almost out of sight. The story ends here."
         }
       ]
     }

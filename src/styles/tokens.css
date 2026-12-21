@@ -1,241 +1,82 @@
-/*
- * "Passaporto di tavola" design tokens
- * Source of truth: docs/DESIGN_SYSTEM.md §2 & §3
- */
-
+/* Velatura design tokens. Contract: docs/DESIGN_SYSTEM.md. Check: npx tsx scripts/check-contrast.ts */
 :root {
-  /* Fonts */
-  --font-sans: 'Bricolage Grotesque Variable', system-ui, -apple-system, sans-serif;
-  --font-sfx: 'Anybody Variable', sans-serif;
-  --font-zh-display: 'Smiley Sans', 'Noto Sans SC', sans-serif;
-  --font-zh-body: 'LXGW WenKai', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', serif;
+  color-scheme: light dark;
 
-  /* Neutrals — Light ("carta") */
-  --paper: #F6F2EA;
-  --paper-2: #EDE7DA;
-  --ink: #121317;
-  --muted: #5E5A52;
-  --line: rgba(18, 19, 23, 0.18);
-  --pencil: #6FC3DF;
+  /* 1. Paper and ink */
+  --paper: light-dark(#F8F8F5, #1B1E2A);
+  --paper-2: light-dark(#EEEFED, #262A39);
+  --ink: light-dark(#23252F, #ECEBF0);
+  --muted: light-dark(#5A5D6C, #ABAEBF);
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --on-vivid: light-dark(#FFFFFF, #15171F);
 
-  /* Semantic print ink accents for registration bars */
-  --cmyk-c: #00AEEF;
-  --cmyk-m: #EC008C;
-  --cmyk-y: #FFF200;
-  --cmyk-k: #121317;
+  /* 2. Glaze (functional layer only) */
+  --veil: light-dark(rgb(248 248 245 / .84), rgb(27 30 42 / .86));
+  --veil-blur: 9px;
+  --drop-load-light: 50%;  /* strength of a navigation drop; the overlap of two must keep text at 4.5:1 */
+  --drop-load-dark: 30%;
+  --wash-load-light: 100%; /* strength of a painted wash that may sit behind text */
+  --wash-load-dark: 60%;
 
-  /* Default section accent (home) */
-  --accent: #806200;
-  --accent-fill: #F2C230;
-  --accent-on-fill: #121317;
+  /* 3. Shape: superellipse corners, concentric by subtraction.
+     1.84 equalises the visual roundness of a squircle and of a circular corner;
+     because outer and inner radii are scaled alike, gaps stay constant on the diagonal. */
+  --sq: 1;
+  --r-sheet: 36px;
+  --r-panel: 28px;
+  --r-control: 18px;
+  --r-min: 6px;
 
-  /* Tactile print surfaces & borders */
-  --border-width: 2px;
-  --shadow-offset: 4px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  /* 4. Space: each step is about 1.6 times the previous one */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px; --s6: 52px; --s7: 84px; --s8: 136px;
 
-  /* Radii & rhythm */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4.5rem;
+  /* 5. Type */
+  --f-title: 'Averia Libre', 'Trebuchet MS', sans-serif;
+  --f-text: 'Zen Maru Gothic', ui-rounded, system-ui, sans-serif;
+  --f-zh: 'LXGW WenKai', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --f-brush: 'Ma Shan Zheng', 'LXGW WenKai', cursive;
+  --t-hero: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+  --t-1: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --t-2: clamp(1.375rem, 1.2rem + .8vw, 1.75rem);
+  --t-body: 1.0625rem;
+  --t-small: .875rem;
 
-  --header-height: 4rem;
-  --container-max: 1080px;
-  --container-reading: 760px;
+  /* 6. Motion: water moves, then dries. No overshoot on controls, nothing loops. */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-move: cubic-bezier(.6, 0, .2, 1);
+  --t-press: 140ms;   /* button down */
+  --t-hover: 220ms;   /* pigment spilling, drop appearing */
+  --t-lead: 280ms;    /* front edge of a moving drop */
+  --t-trail: 460ms;   /* back edge: the lag is what makes it look liquid */
+  --t-bloom: 720ms;   /* a wash spreading on paper */
 
-  color-scheme: light;
+  /* 7. Ink and gouache in the vignettes */
+  --china: light-dark(#23252F, #08090F);
+  --gouache: light-dark(#F8F8F5, #D9DDEB);
 }
+@supports (corner-shape: squircle) { :root { --sq: 1.84; } }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
 
-:root[data-theme='light'] {
-  --paper: #F6F2EA;
-  --paper-2: #EDE7DA;
-  --ink: #121317;
-  --muted: #5E5A52;
-  --line: rgba(18, 19, 23, 0.18);
-  --pencil: #6FC3DF;
-  --cmyk-k: #121317;
-  color-scheme: light;
+/* 8. Pigments, one per section.
+   wash: fills · pigment: painted masks, rims · pigment-2: the companion it mixes with in water · deep: text · vivid: pure drop (focus, current, one call to action) */
+:root, [data-section='home'] {
+  --wash: light-dark(#DCE4F3, #2B3652); --pigment: light-dark(#8FA6D3, #5F78AE); --pigment-2: light-dark(#C598C6, #8D6592);
+  --deep: light-dark(#3E5590, #B4C6EE); --vivid: light-dark(#2F5BD0, #82A4FF);
 }
-
-/* Dark theme ("tavola notturna") — artwork images are never filtered or inverted */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --paper: #121317;
-    --paper-2: #1C1E24;
-    --ink: #F1ECE2;
-    --muted: #A8A397;
-    --line: rgba(241, 236, 226, 0.18);
-    --pencil: #6FC3DF;
-    --cmyk-k: #F1ECE2;
-    --accent: #F2C94C;
-    --accent-fill: #F2C94C;
-    --accent-on-fill: #121317;
-    color-scheme: dark;
-  }
+[data-section='work'] {
+  --wash: light-dark(#F7DFD8, #4A3231); --pigment: light-dark(#E39A86, #B06A5A); --pigment-2: light-dark(#DDB46C, #A07F42);
+  --deep: light-dark(#94402E, #F0B8A8); --vivid: light-dark(#C93A21, #FF8E75);
 }
-
-:root[data-theme='dark'] {
-  --paper: #121317;
-  --paper-2: #1C1E24;
-  --ink: #F1ECE2;
-  --muted: #A8A397;
-  --line: rgba(241, 236, 226, 0.18);
-  --pencil: #6FC3DF;
-  --cmyk-k: #F1ECE2;
-  --accent: #F2C94C;
-  --accent-fill: #F2C94C;
-  --accent-on-fill: #121317;
-  color-scheme: dark;
-}
-
-/*
- * Per-section accents (WCAG AA contrast verified against --paper in DESIGN_SYSTEM.md §2.2)
- * Scoped on [data-section] so both <html data-section="..."> and nested stamps/cards work.
- */
-[data-section='home'] {
-  --accent: #806200;
-  --accent-fill: #F2C230;
-  --accent-on-fill: #121317;
-}
-
-[data-section='comics'] {
-  --accent: #3D4FC4;
-  --accent-fill: #596BE0;
-  --accent-on-fill: #FFFFFF;
-}
-
-[data-section='illustrations'] {
-  --accent: #B8321F;
-  --accent-fill: #D9462F;
-  --accent-on-fill: #FFFFFF;
-}
-
-[data-section='sketchbook'] {
-  --accent: #1F6E8C;
-  --accent-fill: #8FD3EA;
-  --accent-on-fill: #121317;
-}
-
 [data-section='journal'] {
-  --accent: #8C5A1E;
-  --accent-fill: #D4964B;
-  --accent-on-fill: #121317;
+  --wash: light-dark(#D3E9E4, #24403F); --pigment: light-dark(#7DB8AC, #4A877D); --pigment-2: light-dark(#8FA6D3, #5F78AE);
+  --deep: light-dark(#1F665B, #9AD6CA); --vivid: light-dark(#0A7A69, #4FD0B8);
 }
-
 [data-section='about'] {
-  --accent: #22775A;
-  --accent-fill: #47A885;
-  --accent-on-fill: #121317;
+  --wash: light-dark(#F4E6C8, #443A28); --pigment: light-dark(#DDB46C, #A07F42); --pigment-2: light-dark(#E39A86, #B06A5A);
+  --deep: light-dark(#775211, #E8CB92); --vivid: light-dark(#955F00, #F0B84A);
 }
-
 [data-section='contact'] {
-  --accent: #C42D63;
-  --accent-fill: #E85489;
-  --accent-on-fill: #121317;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light'])[data-section='home'],
-  :root:not([data-theme='light']) [data-section='home'] {
-    --accent: #F2C94C;
-    --accent-fill: #F2C94C;
-    --accent-on-fill: #121317;
-  }
-
-  :root:not([data-theme='light'])[data-section='comics'],
-  :root:not([data-theme='light']) [data-section='comics'] {
-    --accent: #9AA6FF;
-    --accent-fill: #9AA6FF;
-    --accent-on-fill: #121317;
-  }
-
-  :root:not([data-theme='light'])[data-section='illustrations'],
-  :root:not([data-theme='light']) [data-section='illustrations'] {
-    --accent: #FF7A66;
-    --accent-fill: #FF7A66;
-    --accent-on-fill: #121317;
-  }
-
-  :root:not([data-theme='light'])[data-section='sketchbook'],
-  :root:not([data-theme='light']) [data-section='sketchbook'] {
-    --accent: #8FD6EE;
-    --accent-fill: #8FD6EE;
-    --accent-on-fill: #121317;
-  }
-
-  :root:not([data-theme='light'])[data-section='journal'],
-  :root:not([data-theme='light']) [data-section='journal'] {
-    --accent: #E0A35C;
-    --accent-fill: #E0A35C;
-    --accent-on-fill: #121317;
-  }
-
-  :root:not([data-theme='light'])[data-section='about'],
-  :root:not([data-theme='light']) [data-section='about'] {
-    --accent: #6BD3A8;
-    --accent-fill: #6BD3A8;
-    --accent-on-fill: #121317;
-  }
-
-  :root:not([data-theme='light'])[data-section='contact'],
-  :root:not([data-theme='light']) [data-section='contact'] {
-    --accent: #FF7FA8;
-    --accent-fill: #FF7FA8;
-    --accent-on-fill: #121317;
-  }
-}
-
-:root[data-theme='dark'][data-section='home'],
-:root[data-theme='dark'] [data-section='home'] {
-  --accent: #F2C94C;
-  --accent-fill: #F2C94C;
-  --accent-on-fill: #121317;
-}
-
-:root[data-theme='dark'][data-section='comics'],
-:root[data-theme='dark'] [data-section='comics'] {
-  --accent: #9AA6FF;
-  --accent-fill: #9AA6FF;
-  --accent-on-fill: #121317;
-}
-
-:root[data-theme='dark'][data-section='illustrations'],
-:root[data-theme='dark'] [data-section='illustrations'] {
-  --accent: #FF7A66;
-  --accent-fill: #FF7A66;
-  --accent-on-fill: #121317;
-}
-
-:root[data-theme='dark'][data-section='sketchbook'],
-:root[data-theme='dark'] [data-section='sketchbook'] {
-  --accent: #8FD6EE;
-  --accent-fill: #8FD6EE;
-  --accent-on-fill: #121317;
-}
-
-:root[data-theme='dark'][data-section='journal'],
-:root[data-theme='dark'] [data-section='journal'] {
-  --accent: #E0A35C;
-  --accent-fill: #E0A35C;
-  --accent-on-fill: #121317;
-}
-
-:root[data-theme='dark'][data-section='about'],
-:root[data-theme='dark'] [data-section='about'] {
-  --accent: #6BD3A8;
-  --accent-fill: #6BD3A8;
-  --accent-on-fill: #121317;
-}
-
-:root[data-theme='dark'][data-section='contact'],
-:root[data-theme='dark'] [data-section='contact'] {
-  --accent: #FF7FA8;
-  --accent-fill: #FF7FA8;
-  --accent-on-fill: #121317;
+  --wash: light-dark(#EEDFEF, #3F3047); --pigment: light-dark(#C598C6, #8D6592); --pigment-2: light-dark(#8FA6D3, #5F78AE);
+  --deep: light-dark(#7A427E, #DDB9E0); --vivid: light-dark(#A33BAB, #E595EC);
 }

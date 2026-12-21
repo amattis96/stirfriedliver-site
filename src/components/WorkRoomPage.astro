@@ -1,0 +1,41 @@
+---
+/** Shared page for the three rooms of Work. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from './WorkCard.astro';
+import WorkFilter from './WorkFilter.astro';
+import { getAllWork } from '../data/content';
+import { ROOM_OF, WORK_ROOMS, type WorkRoom } from '../data/site';
+
+interface Props {
+  room: WorkRoom;
+  intro: string;
+  description: string;
+  layout?: 'pair' | 'gallery';
+}
+
+const { room, intro, description, layout } = Astro.props;
+const meta = WORK_ROOMS[room];
+const entries = (await getAllWork()).filter((w) => ROOM_OF[w.data.category] === room);
+---
+
+<BaseLayout title={meta.label} description={description} section="work" canonicalPath={meta.href}>
+  <div class="wrap opening">
+    <div class="copy">
+      <span class="zh" lang="zh-Hans" aria-hidden="true">{meta.sign}</span>
+      <h1>{meta.label}</h1>
+      <p>{intro}</p>
+      <WorkFilter current={room} />
+    </div>
+  </div>
+  <section class="wrap" aria-label={meta.label} style="padding-bottom:var(--s7)">
+    {entries.length > 0 ? (
+      <div class:list={['works', layout]}>
+        {entries.map((entry, i) => (
+          <WorkCard entry={entry} eager={i === 0} summary sizes={layout === 'pair' ? '(max-width: 640px) 92vw, 570px' : undefined} />
+        ))}
+      </div>
+    ) : (
+      <p>Nothing here yet.</p>
+    )}
+  </section>
+</BaseLayout>

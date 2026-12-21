@@ -5,8 +5,8 @@
   "category": "sketchbook",
   "demoPlaceholder": true,
   "cover": {
-    "src": "/media/demo-sketch-bridge-01.webp",
-    "alt": "Horizontal sketchbook sheet showing three rough comic panel thumbnail layouts drawn on a blue grid."
+    "src": "/media/placeholder-sketch-bridge-01.webp",
+    "alt": "Sketchbook sheet with three rough comic panels: a bridge, a small sailing boat and an empty horizon."
   },
   "credits": [
     {
@@ -22,16 +22,16 @@
       "pages": [
         {
           "image": {
-            "src": "/media/demo-sketch-bridge-01.webp",
-            "alt": "Horizontal sketchbook sheet showing three rough comic panel thumbnail layouts drawn on a blue grid.",
+            "src": "/media/placeholder-sketch-bridge-01.webp",
+            "alt": "Sketchbook sheet with three rough comic panels: a bridge, a small sailing boat and an empty horizon.",
             "caption": "Sheet 01 — three-beat thumbnail sequence."
           },
-          "description": "Rough composition notes comparing a wide establishing panel, a two-beat pause, and a quiet ending."
+          "description": "Rough composition notes comparing a wide establishing panel, a narrow pause and a quiet ending."
         },
         {
           "image": {
-            "src": "/media/demo-sketch-bridge-02.webp",
-            "alt": "Sketchbook study contrasting a heavy black stone arch against open white paper.",
+            "src": "/media/placeholder-sketch-bridge-02.webp",
+            "alt": "Ink study of a heavy black stone bridge over green water, with yellow light through the arch.",
             "caption": "Sheet 02 — ink weight and shadow blocking."
           },
           "description": "Simple value study blocking the stone bridge arch in solid black."

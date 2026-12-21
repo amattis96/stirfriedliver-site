@@ -1,0 +1,23 @@
+---
+import { ROOM_OF, WORK_ROOMS, type WorkRoom } from '../data/site';
+import { getAllWork } from '../data/content';
+import { sitePath } from '../lib/urls';
+
+interface Props { current: WorkRoom | 'all' }
+
+const { current } = Astro.props;
+const all = await getAllWork();
+const rooms = Object.entries(WORK_ROOMS) as [WorkRoom, (typeof WORK_ROOMS)[WorkRoom]][];
+const items = [
+  { key: 'all', label: 'All', href: '/work/', count: all.length },
+  ...rooms.map(([key, r]) => ({ key, label: r.label, href: r.href, count: all.filter((w) => ROOM_OF[w.data.category] === key).length })),
+];
+---
+
+<nav class="chips" aria-label="Kinds of work">
+  {items.map((i) => (
+    <a class="chip sq" href={sitePath(i.href)} aria-current={i.key === current ? 'page' : undefined}>
+      {i.label} <span>{i.count}</span>
+    </a>
+  ))}
+</nav>
