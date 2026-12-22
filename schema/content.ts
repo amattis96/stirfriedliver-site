@@ -49,6 +49,9 @@ export const imageRefSchema = z
   })
   .strict();
 
+/** `focus`: a wide cover fills its card instead of leaving blank paper; this is the part to keep, in % from the left. */
+export const coverSchema = imageRefSchema.extend({ focus: z.number().min(0).max(100).optional() }).strict();
+
 export const creditSchema = z
   .object({
     name: z.string().trim().min(1).max(160),
@@ -85,7 +88,7 @@ export const workSchema = z
     /** Position among works without a date, which follow the dated ones. */
     order: z.number().int().min(0).max(9999).optional(),
     category: workCategorySchema,
-    cover: imageRefSchema,
+    cover: coverSchema,
     credits: z.array(creditSchema).min(1).max(20),
     intro: z.string().max(20000).optional(),
     /** The story is not finished: the reader does not close with "The end". */

@@ -8,9 +8,13 @@ Questo documento integra [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md); in caso di 
 | Prototipo di riferimento (copia congelata, non più da aggiornare) | [design/velatura/index.html](design/velatura/index.html) |
 | Token (fonte unica dei valori) | [src/styles/tokens.css](../src/styles/tokens.css) |
 | Stili condivisi | [src/styles/global.css](../src/styles/global.css) |
+| Piè di pagina | [src/components/SiteFooter.astro](../src/components/SiteFooter.astro) |
 | Barra, goccia e tema | [src/components/SiteHeader.astro](../src/components/SiteHeader.astro) |
 | Vignette | [src/components/Scene.astro](../src/components/Scene.astro), maschere in `src/assets/washes/` |
 | Inchiostro in acqua | [src/lib/ink.ts](../src/lib/ink.ts), usato da [WorkCard.astro](../src/components/WorkCard.astro) |
+| Lettore a schermo intero | [src/components/Viewer.astro](../src/components/Viewer.astro), comportamento in [src/lib/viewer.ts](../src/lib/viewer.ts) |
+| Galleria | [src/components/Gallery.astro](../src/components/Gallery.astro) |
+| Fine lettura | [src/components/NextComic.astro](../src/components/NextComic.astro) |
 | Generatore di macchie e vignette | [scripts/generate-washes.ts](../scripts/generate-washes.ts) |
 | Controllo dei contrasti | [scripts/check-contrast.ts](../scripts/check-contrast.ts) |
 
@@ -47,7 +51,7 @@ L'ordine è una regola, non un suggerimento.
 | Strato | Contiene | Regole |
 |---|---|---|
 | **1. Carta** | Fondo e macchie d'acquerello | Le macchie stanno sempre dietro, sono decorative (`aria-hidden` o pseudo-elementi) |
-| **2. Opera** | Tavole, illustrazioni, foto | Mai filtri, tinte, fusioni o ritagli, in nessun tema. Si arrotonda la cornice, non la tavola |
+| **2. Opera** | Tavole, illustrazioni, foto | Mai filtri, tinte, fusioni o ritagli, in nessun tema. Unica eccezione: le copertine larghe nelle card, che indicano la parte da tenere (`cover.focus`). Le tavole da leggere tengono i loro angoli: si arrotonda solo la cornice. Le **anteprime** (card, gallerie, fine lettura, apertura della home, ritratto) seguono la cornice con una superellisse concentrica |
 | **3. China** | Testo, icone, masse nere | Porta la leggibilità. È il colore dell'azione principale |
 | **4. Velatura** | Barra di navigazione, strumenti del lettore, menu | Solo comandi. **Mai velatura su velatura**, mai per card o testi lunghi |
 
@@ -60,7 +64,7 @@ Il quarto punto segue l'indicazione di Apple, che riserva Liquid Glass allo stra
 1. **Velo**: `--veil`, carta all'84% (chiaro) o notte all'86% (scuro).
 2. **Umido**: `backdrop-filter: blur(9px) saturate(1.7)`. Poco sfocato: sotto si deve intuire il colore.
 3. **Bordo di pigmento**: filetto più alone interno in `--pigment`. È il colore che si accumula sul margine quando la macchia asciuga, e sostituisce il riflesso speculare del vetro.
-4. **Goccia**: la voce attiva è una goccia di pigmento. Al passaggio del mouse su un'altra voce se ne forma una seconda, che accanto alla prima ne copre il bordo e si mescola: `multiply` di giorno, `screen` di notte. Al clic i due pigmenti scorrono insieme verso la nuova voce e il vecchio si asciuga (§8).
+4. **Goccia**: la voce attiva è una goccia di pigmento. Al passaggio del mouse un'altra voce si bagna di un velo più diluito, della stessa forma. Se è accanto a quella attiva, **bagnato su bagnato**: nel punto d'incontro nessuna delle due ha un bordo, ciascuna sfuma dentro la vicina e in mezzo nasce il terzo colore (`multiply` di giorno, `screen` di notte). Mai due bordi accavallati: sembrano un errore. Al clic il velo si carica e il vecchio pigmento si asciuga (§8).
 
 ---
 
@@ -104,7 +108,7 @@ Di giorno i pigmenti sottraggono luce alla carta (`multiply`); di notte la aggiu
 
 ## 4. Forma
 
-- **Solo superellissi**: `corner-shape: squircle`. Nessuno spigolo vivo nell'interfaccia; dentro le opere decide l'autore.
+- **Solo superellissi**: `corner-shape: squircle`. Nessuno spigolo vivo nell'interfaccia; nelle tavole da leggere decide l'autore.
 - **Concentricità**: raggio interno = raggio esterno − spazio, con minimo `--r-min` (6px).
 
 ```css
@@ -142,7 +146,7 @@ Tutti i font sono SIL OFL 1.1 e disponibili su Fontsource (verificato il 21/12/2
 | Titoli | **Averia Libre** 700 | Nasce dalla media di centinaia di caratteri sovrapposti: una velatura fatta di lettere, con bordi da inchiostro assorbito |
 | Testo e interfaccia | **Zen Maru Gothic** 500, 700 | Terminali tondi come gli angoli, struttura seria, regge i testi lunghi |
 | Cinese, testo | **LXGW WenKai** | Confermato dalla v0.1 |
-| Cinese, segni di sezione | **Ma Shan Zheng** | A pennello; solo i segni di sezione, di stanza e 完, quindi un subset minimo |
+| Cinese, segni di sezione | **Ma Shan Zheng** | A pennello; solo i segni di sezione (anche nel menu, accanto alla voce o sopra negli schermi stretti), di stanza e 完, quindi un subset minimo |
 
 - Titolo d'apertura da 44 a 84px, titoli da 32 a 48px, testo 17px con interlinea 1,65, minimo 13px.
 - Niente maiuscole spaziate, niente etichette sopra ogni titolo, niente corsivi simulati.
@@ -154,18 +158,24 @@ Tutti i font sono SIL OFL 1.1 e disponibili su Fontsource (verificato il 21/12/2
 
 | Componente | Anatomia | Stati |
 |---|---|---|
-| **Barra** | Velatura, 5 voci, comando tema. In alto oltre 51,25em (820px con testo normale), in basso sotto. La soglia in `em` fa scattare la barra bassa anche con caratteri molto ingranditi, sempre senza menu a scomparsa. Nelle pagine di lettura su schermo piccolo sta in cima e lascia il fondo agli strumenti | Attiva: goccia, grassetto e `aria-current`. Hover con mouse: seconda goccia. Focus: solo anello, nessun movimento |
+| **Barra** | Velatura, 5 voci (4 finché il Journal è vuoto) con il segno a pennello nel pigmento della sezione, comando tema. In alto oltre 51,25em (820px con testo normale), in basso sotto. La soglia in `em` fa scattare la barra bassa anche con caratteri molto ingranditi, sempre senza menu a scomparsa. Nelle pagine di lettura su schermo piccolo sta in cima e lascia il fondo agli strumenti | Attiva: goccia, grassetto e `aria-current`. Hover con mouse: velo diluito, che si fonde con la goccia se è accanto. Focus: solo anello, nessun movimento |
 | **Tema** | Pulsante con l'icona della scelta; apre un foglio di carta piena, non di velatura, con tre opzioni | Radio nativi: frecce per scegliere, Esc per chiudere. Con il mouse si chiude alla scelta |
-| **Pulsante china** | Massa `--ink`. L'azione principale | Hover: il pigmento trabocca di 5px. Premuto: scende di 2px |
+| **Pulsante china** | Massa `--ink`. L'azione principale | Hover: il pigmento trabocca di 5px in 320ms, allargandosi e prendendo colore insieme. Premuto: scende di 2px |
 | **Pulsante acqua** | `--wash` + `--deep`. Secondario | Come sopra |
 | **Pulsante linea** | Solo contorno. Annulla, terziario | Come sopra |
 | **Pulsante goccia** | `--vivid`. Al massimo uno per vista | Come sopra |
 | **Card opera** | Cornice con filetto (di giorno carta su carta, senza filetto si perde) e titolo. A riposo nessuna macchia: dietro c'è acqua | Hover: l'inchiostro si allarga dietro la card e segue il mouse. Focus: solo anello |
 | **Strumenti del lettore** | Velatura sul fondo: precedente, pagina, successiva, trascrizione | Pulsanti da 48px. Agli estremi `aria-disabled`, così il focus non si perde. «n of 6» è uno stato annunciato. Compaiono solo con una tavola a schermo e se le tavole sono più di una |
-| **Filtro** | Acqua; selezionato in `--deep`. Sono link: ogni stanza di Work ha il suo indirizzo | `aria-current` |
+| **Lettore a schermo intero** | Solo carta, tavola e una velatura di comandi con una fascia propria: copre la tavola solo quando è ingrandita. Si apre da ogni tavola, da «Read full screen» e dagli strumenti del lettore | Swipe, frecce, clic ai lati per voltare pagina; clic al centro, doppio tocco, pizzico o `+` `-` `0` per lo zoom. Nei fumetti due tavole verticali dello stesso capitolo stanno affiancate, se ci entrano senza rimpicciolirsi. Esc, Chiudi e il gesto Indietro riportano alla tavola che si stava leggendo. Senza JavaScript i link aprono l'immagine |
+| **Fine lettura** | Chiude ogni fumetto, sulla pagina e come ultimo foglio a schermo intero: copertina, titolo e un solo pulsante verso il fumetto successivo. Dopo l'ultimo si ricomincia dal primo | Da schermo intero si prosegue a schermo intero |
+| **Ripresa** | «Resume from page N», solo nei fumetti a episodi. La pagina più avanzata resta sul dispositivo e si azzera arrivando all'ultima | Porta alla tavola; senza memoria del browser non compare |
+| **Anteprima social** | 1200 × 630 px su carta: copertina e prime tavole intere, affiancate finché ci stanno. JPEG, generata da [scripts/prepare-media.ts](../scripts/prepare-media.ts) per ogni opera, nota e per il ritratto; le altre pagine usano il fumetto in apertura della home | Nessuno: si vede solo dove il link viene condiviso |
+| **Galleria** | Per illustrazioni e taccuini senza note scritte: righe di pari altezza, tavole mai ritagliate. Una stanza con una sola raccolta la mostra subito, senza card in mezzo | Hover: filetto di pigmento. Clic: lettore a schermo intero, una tavola alla volta |
+| **Piè di pagina** | L'ultimo foglio: carta tinta con l'acqua della sezione, angoli alti a `--r-sheet`, due macchie che si mescolano dietro testo in `--ink`. Nome, social, voci con il segno a pennello, stanze di Work. Accanto a un'opera aperta è solo carta con un filetto | Voce corrente in grassetto con `aria-current`. Su schermo piccolo lascia sotto il posto alla barra |
+| **Filtro** | Acqua; selezionato in `--deep`. Sono link: ogni stanza di Work ha il suo indirizzo. Senza numeri: conterebbero le raccolte, non le immagini | `aria-current` |
 | **Campo** | Contorno `--muted`, etichetta sempre visibile | Errore: `--vivid` del cinabro, più testo e icona |
 
-**Icone**: tratto 2,2px, terminali tondi, `currentColor`. **Aree toccabili**: almeno 44px, 48 nella barra.
+**Icone**: tratto 2,2px, terminali tondi, `currentColor`. Nei pulsanti stanno prima del testo e dicono dove si va (libro: leggere; pennello: opere; aeroplano: scrivere); la freccia dopo il testo indica solo «avanti». I social hanno il proprio marchio e pulsanti di pari larghezza. **Aree toccabili**: almeno 44px, 48 nella barra.
 
 ---
 
@@ -175,8 +185,8 @@ Il movimento risponde a un gesto o accompagna un ingresso, una volta sola. Nient
 
 | Momento | Pieno | `prefers-reduced-motion` |
 |---|---|---|
-| Hover su una voce | Dopo 50ms la seconda goccia appare in 220ms; attraversare la barra di corsa non la accende | Dissolvenza, 160ms |
-| Cambio voce | Il bordo davanti arriva in 280ms, quello dietro in 460ms: il ritardo la rende liquida. Il vecchio pigmento segue, si mescola e svanisce. Fra una pagina e l'altra la nuova riparte da dove si trovava la goccia | Dissolvenza sul posto, 160ms |
+| Hover su una voce | Dopo 50ms il velo affiora sul posto in 380ms; accanto alla voce attiva i due bordi si sciolgono insieme, nello stesso tempo. Attraversare la barra di corsa non lo accende | Dissolvenza, 160ms |
+| Cambio voce | Il bordo davanti arriva in 280ms, quello dietro in 460ms: il ritardo la rende liquida. Il vecchio pigmento segue, si mescola e svanisce. Fra una pagina e l'altra la nuova riparte da dove si trovava la goccia. Con il mouse sulla barra non c'è viaggio: la voce è già bagnata, si carica dove sta | Dissolvenza sul posto, 160ms |
 | Cambio voce da tastiera | Istantaneo | Istantaneo |
 | Ingresso della vignetta | Prima la china (260ms), poi ogni macchia si espande in 720ms, a 60ms una dall'altra | Dissolvenza, 200ms |
 | Testo d'apertura | Sale di 10px in 420ms, a 50ms una riga dall'altra | Nessuno |
@@ -184,12 +194,14 @@ Il movimento risponde a un gesto o accompagna un ingresso, una volta sola. Nient
 | Mouse su una card | Dopo 60ms l'inchiostro entra dal punto in cui arriva il mouse e in circa un secondo si allarga dietro la card: **una sola macchia**, che ne segue il contorno. Si gonfia verso il puntatore, si lascia trascinare con un po' di ritardo e poi riprende forma; il secondo pigmento si raccoglie vicino al mouse. All'uscita si ritira sotto la card | Macchia ferma, dissolvenza 260ms |
 | Card su touch | La stessa macchia, una volta, dietro la card che arriva a metà schermo | Nessuno |
 | Pressione | 140ms | Nessuno |
+| Voltare pagina a schermo intero | Scorrimento nativo; da tastiera istantaneo | Istantaneo |
+| Apertura del lettore | Dissolvenza, 200ms | Nessuno |
 | Cambio tema | Dissolvenza, 450ms | Istantaneo |
 
 - Tutto è **interrompibile**: un nuovo clic riparte dal punto in cui si trova la goccia.
 - Si animano opacità, traslazione e scala. Unica eccezione le due gocce, che muovono `left` e `right`: scalarle deformerebbe gli angoli. Sono fuori dal flusso, quindi non spostano altro.
 - L'inchiostro è una simulazione di fluido (WebGL2): l'acqua lo muove, ma una forza lo richiama sempre al contorno della card, quindi resta raccolto: niente schizzi. Svanisce prima dei testi. Quando si ferma non consuma nulla. Senza WebGL2 o JavaScript resta la macchia ferma.
-- Su touch non c'è goccia di hover nella barra: al tocco parte solo il cambio voce.
+- Su touch non c'è velo di hover nella barra: al tocco parte solo il cambio voce.
 - Nessuno scroll forzato, nessun contenuto che dipende dal movimento.
 
 ---

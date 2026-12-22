@@ -30,6 +30,22 @@ function loadManifest(): ManifestMap {
   return cachedManifest;
 }
 
+export interface CardEntry {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+let cachedCards: Record<string, CardEntry> | null = null;
+
+/** Image for shared links, made by scripts/prepare-media.ts. Keys: `work/<id>`, `journal/<id>`, `portrait`. */
+export function getCard(key: string): CardEntry | null {
+  const file = path.join(process.cwd(), 'src', '.generated', 'cards.json');
+  cachedCards ??= fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, CardEntry>) : {};
+  return cachedCards[key] ?? null;
+}
+
 export function getMediaProps(src: string): {
   src: string;
   srcset?: string;

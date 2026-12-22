@@ -1,31 +1,49 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ComicReader from '../../../components/ComicReader.astro';
+import Credits from '../../../components/Credits.astro';
+import Gallery from '../../../components/Gallery.astro';
+import NextComic from '../../../components/NextComic.astro';
 import Icon from '../../../components/Icon.astro';
-import { formatDisplayDate, getAllWork, type WorkDoc } from '../../../data/content';
+import { formatDisplayDate, getAllWork, getWorkByCategory, getWorkHref, isGallery, type WorkDoc } from '../../../data/content';
 import { ROOM_OF, WORK_ROOMS, unitOf } from '../../../data/site';
 import { renderSafeMarkdown } from '../../../lib/markdown';
 import { sitePath } from '../../../lib/urls';
 
 export async function getStaticPaths() {
   const all = await getAllWork();
-  return all.map((entry, i) => ({
-    params: { slug: entry.id },
-    props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null },
-  }));
+  const comics = await getWorkByCategory('comic');
+  return all.map((entry, i) => {
+    const at = comics.findIndex((c) => c.id === entry.id);
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        prev: all[i - 1] ?? null,
+        next: all[i + 1] ?? null,
+        // After the last comic, the first one again
+        nextComic: at < 0 || comics.length < 2 ? null : comics[(at + 1) % comics.length],
+      },
+    };
+  });
 }
 
-interface Props { entry: WorkDoc; prev: WorkDoc | null; next: WorkDoc | null }
+interface Props { entry: WorkDoc; prev: WorkDoc | null; next: WorkDoc | null; nextComic: WorkDoc | null }
 
-const { entry, prev, next } = Astro.props;
+const { entry, prev, next, nextComic } = Astro.props;
+// Shown by its room already: this address stays only for old links.
+const href = await getWorkHref(entry);
+if (href !== sitePath(`/work/${entry.id}/`)) return Astro.redirect(href, 301); // 301: no pause on the way
+
 const { title, summary, date, category, sections, credits, intro } = entry.data;
 const room = WORK_ROOMS[ROOM_OF[category]];
 const total = sections.reduce((sum, s) => sum + s.pages.length, 0);
+const gallery = isGallery(entry);
 const introHtml = intro ? renderSafeMarkdown(intro) : '';
 ---
 
 {/* An open work gets paper, artwork and controls: no washes nearby. */}
-<BaseLayout title={title} description={summary} section="work" canonicalPath={`/work/${entry.id}/`} reading>
+<BaseLayout title={title} description={summary} section="work" canonicalPath={`/work/${entry.id}/`} card={`work/${entry.id}`} reading>
   <div class="wrap narrow opening">
     <div class="copy">
       <a class="back" href={sitePath(room.href)}><Icon name="arrow-left" size={18} /> {room.label}</a>
@@ -39,33 +57,30 @@ const introHtml = intro ? renderSafeMarkdown(intro) : '';
     </div>
   </div>
 
+  {gallery && <div class="wrap"><Gallery entry={entry} /></div>}
   <div class="wrap narrow">
-    <ComicReader entry={entry} />
+    {!gallery && <ComicReader entry={entry} next={nextComic} />}
 
-    <section class="credits" aria-labelledby="credits">
-      <h2 id="credits">Credits</h2>
-      <ul role="list">
-        {credits.map((c) => <li><strong>{c.name}</strong>, {c.role}<br /><span class="small muted">{c.license}</span></li>)}
-      </ul>
-    </section>
 
-    {(prev || next) && (
+    {nextComic ? (
+      <section class="then" aria-label="Read next"><NextComic entry={nextComic} /></section>
+    ) : (prev || next) && (
       <nav class="pager" aria-label="More work">
-        {prev && <a class="btn line sq" href={sitePath(`/work/${prev.id}/`)}><Icon name="arrow-left" size={20} /><span><small>Previous</small> {prev.data.title}</span></a>}
-        {next && <a class="btn line sq next" href={sitePath(`/work/${next.id}/`)}><span><small>Next</small> {next.data.title}</span><Icon name="arrow-right" size={20} /></a>}
+        {prev && <a class="btn line sq" href={await getWorkHref(prev)}><Icon name="arrow-left" size={20} /><span><small>Previous</small> {prev.data.title}</span></a>}
+        {next && <a class="btn line sq next" href={await getWorkHref(next)}><span><small>Next</small> {next.data.title}</span><Icon name="arrow-right" size={20} /></a>}
       </nav>
     )}
+    <Credits credits={credits} />
   </div>
 </BaseLayout>
 
 <style>
   h1 { font-size: clamp(2.5rem, 1.5rem + 4vw, 4.25rem); }
   .copy .prose :global(p) { font-size: inherit; max-width: none; }
-  .credits { display: grid; gap: var(--s3); margin-top: var(--s7); padding-top: var(--s5); border-top: 1.5px solid var(--line); }
-  .credits h2 { font-size: var(--t-2); }
+  .then { padding-block: var(--s6) var(--s7); }
   .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); padding-block: var(--s6) var(--s7); }
   .pager .btn { min-height: 68px; }
   .pager small { display: block; font-size: var(--t-small); font-weight: 500; color: var(--muted); }
   .next { margin-left: auto; text-align: right; }
-  @media (max-width: 51.25em) { .opening { padding-top: 152px; } }
+  @media (max-width: 51.25em) { .opening { padding-top: 164px; } }
 </style>

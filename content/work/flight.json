@@ -5,7 +5,8 @@
   "category": "comic",
   "cover": {
     "src": "/media/flight-cover.webp",
-    "alt": "A woman with long brown hair rests her head on the shoulder of a pale-haired man, both with eyes closed, against a blue sky full of clouds."
+    "alt": "A woman with long brown hair rests her head on the shoulder of a pale-haired man, both with eyes closed, against a blue sky full of clouds.",
+    "focus": 50
   },
   "credits": [
     {

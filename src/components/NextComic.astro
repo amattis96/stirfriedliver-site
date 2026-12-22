@@ -1,0 +1,31 @@
+---
+/** What to read next. It closes a comic, on its page and as the last leaf of the full-screen reader. */
+import { getWorkHref, type WorkDoc } from '../data/content';
+import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+
+interface Props { entry: WorkDoc; level?: 'h2' | 'p' }
+
+const { entry, level: Title = 'h2' } = Astro.props;
+const { title, summary, cover } = entry.data;
+const href = await getWorkHref(entry);
+---
+
+<div class="next-comic">
+  <a class="frame preview fixed sq" href={href} tabindex="-1" aria-hidden="true"><MediaImage src={cover.src} alt="" focus={cover.focus} sizes="240px" /></a>
+  <div class="stack">
+    <p class="small muted">Read next</p>
+    <Title class="title">{title}</Title>
+    <p class="summary">{summary}</p>
+    <a class="btn ink sq" href={href}>Read {title} <Icon name="arrow-right" size={20} /></a>
+  </div>
+</div>
+
+<style>
+  .next-comic { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: var(--s4) var(--s5); align-items: center; }
+  .stack { gap: var(--s3); }
+  .frame { aspect-ratio: 4/5; }
+  .title { font: 700 var(--t-2)/1.15 var(--f-title); }
+  .summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  @media (max-width: 40em) { .next-comic { grid-template-columns: minmax(0, 1fr); } .frame { width: min(200px, 60%); } }
+</style>

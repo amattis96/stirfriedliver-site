@@ -1,9 +1,12 @@
 ---
 /** Shared page for the three rooms of Work. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Credits from './Credits.astro';
+import Gallery from './Gallery.astro';
 import WorkCard from './WorkCard.astro';
 import WorkFilter from './WorkFilter.astro';
-import { getAllWork } from '../data/content';
+import { getAllWork, getSoleWork } from '../data/content';
+import { renderSafeMarkdown } from '../lib/markdown';
 import { ROOM_OF, WORK_ROOMS, type WorkRoom } from '../data/site';
 
 interface Props {
@@ -16,9 +19,11 @@ interface Props {
 const { room, intro, description, layout } = Astro.props;
 const meta = WORK_ROOMS[room];
 const entries = (await getAllWork()).filter((w) => ROOM_OF[w.data.category] === room);
+/** A room with one set of plates shows them at once, without a card in between. */
+const only = await getSoleWork(room);
 ---
 
-<BaseLayout title={meta.label} description={description} section="work" canonicalPath={meta.href}>
+<BaseLayout title={meta.label} description={description} section="work" canonicalPath={meta.href} card={only ? `work/${only.id}` : undefined}>
   <div class="wrap opening">
     <div class="copy">
       <span class="zh" lang="zh-Hans" aria-hidden="true">{meta.sign}</span>
@@ -28,7 +33,14 @@ const entries = (await getAllWork()).filter((w) => ROOM_OF[w.data.category] === 
     </div>
   </div>
   <section class="wrap" aria-label={meta.label} style="padding-bottom:var(--s7)">
-    {entries.length > 0 ? (
+    {only ? (
+      <div class="stack plates">
+        {only.data.title !== meta.label && <h2>{only.data.title}</h2>}
+        <div class="prose" set:html={renderSafeMarkdown(only.data.intro ?? only.data.summary)} />
+        <Gallery entry={only} />
+        <Credits credits={only.data.credits} />
+      </div>
+    ) : entries.length > 0 ? (
       <div class:list={['works', layout]}>
         {entries.map((entry, i) => (
           <WorkCard entry={entry} eager={i === 0} summary sizes={layout === 'pair' ? '(max-width: 640px) 92vw, 570px' : undefined} />
@@ -39,3 +51,7 @@ const entries = (await getAllWork()).filter((w) => ROOM_OF[w.data.category] === 
     )}
   </section>
 </BaseLayout>
+
+<style>
+  .plates { justify-items: stretch; gap: var(--s5); }
+</style>

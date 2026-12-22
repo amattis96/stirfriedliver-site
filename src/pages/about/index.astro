@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import MediaImage from '../../components/MediaImage.astro';
 import Scene from '../../components/Scene.astro';
 import { SECTIONS, site } from '../../data/site';
@@ -11,6 +12,7 @@ import { sitePath } from '../../lib/urls';
   description={site.aboutNote}
   section="about"
   canonicalPath="/about/"
+  card={site.portrait && 'portrait'}
 >
   <div class="wrap opening">
     <div class="view">
@@ -19,26 +21,25 @@ import { sitePath } from '../../lib/urls';
         <h1>Who is cooking</h1>
         <p>{site.aboutNote}</p>
         <div class="acts">
-          <a class="btn ink sq" href={sitePath('/work/')}>See the work</a>
-          <a class="btn wash sq" href={sitePath('/contact/')}>Get in touch</a>
+          <a class="btn ink sq" href={sitePath('/work/')}><Icon name="brush" size={20} /> See the work</a>
+          <a class="btn wash sq" href={sitePath('/contact/')}><Icon name="plane" size={20} /> Get in touch</a>
         </div>
       </div>
-      <Scene name="about" />
+      {site.portrait ? (
+        <div class="frame preview sq portrait">
+          <MediaImage src={site.portrait.src} alt={site.portrait.alt} sizes="(max-width: 560px) 92vw, 460px" eager />
+        </div>
+      ) : <Scene name="about" />}
     </div>
   </div>
 
   {site.portrait && (
-    <section class="band tint" aria-label="Portrait">
-      <div class="wrap">
-        <div class="frame sq portrait">
-          <MediaImage src={site.portrait.src} alt={site.portrait.alt} sizes="(max-width: 560px) 92vw, 480px" />
-        </div>
-      </div>
-    </section>
+    <div class="wrap cat"><Scene name="about" /></div>
   )}
 </BaseLayout>
 
 <style>
-  .portrait { max-width: 480px; margin-inline: auto; }
+  .portrait { width: 100%; max-width: 460px; margin-inline: auto; }
+  .cat { max-width: 420px; padding-block: var(--s4) var(--s7); }
   .portrait :global(img) { width: 100%; }
 </style>

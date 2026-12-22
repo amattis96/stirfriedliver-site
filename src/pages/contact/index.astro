@@ -3,10 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import Scene from '../../components/Scene.astro';
 import { SECTIONS, site } from '../../data/site';
-import { isSafeExternalUrl, sitePath } from '../../lib/urls';
+import { contactLinks as links } from '../../lib/social';
+import { sitePath } from '../../lib/urls';
 
-const links = site.contactLinks.filter((link) => isSafeExternalUrl(link.url));
-const isMail = (url: string) => url.toLowerCase().startsWith('mailto:');
 ---
 
 <BaseLayout
@@ -21,21 +20,30 @@ const isMail = (url: string) => url.toLowerCase().startsWith('mailto:');
         <span class="zh" lang="zh-Hans" aria-hidden="true">{SECTIONS.contact.sign}</span>
         <h1>Send a paper plane</h1>
         <p>{site.contactNote}</p>
-        <div class="acts">
+        {links.length > 0 && <div class="links"><div>
           {links.map((link, i) => (
-            <a class:list={['btn sq', i === 0 ? 'vivid' : 'wash']} href={link.url} rel={isMail(link.url) ? undefined : 'noopener noreferrer'}>
-              {link.label}{!isMail(link.url) && <Icon name="external" size={18} />}
+            <a class:list={['btn sq', i === 0 ? 'vivid' : 'wash']} href={link.url} rel={link.rel}>
+              <Icon name={link.icon} size={20} /> {link.label}
             </a>
           ))}
-          {links.length === 0 && (
-            <>
-              <a class="btn ink sq" href={sitePath('/work/')}>See the work</a>
-              <a class="btn wash sq" href={sitePath('/journal/')}>Read the journal</a>
-            </>
-          )}
-        </div>
+        </div></div>}
+        {links.length === 0 && (
+          <div class="acts">
+              <a class="btn ink sq" href={sitePath('/work/')}><Icon name="brush" size={20} /> See the work</a>
+          </div>
+        )}
       </div>
       <Scene name="contact" />
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  /* One width for all: a row where it fits, else a column. */
+  .view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .links { container-type: inline-size; justify-self: stretch; }
+  .links > div { display: grid; gap: var(--s3); max-width: 280px; }
+  .links .btn { justify-content: center; padding-inline: 18px; }
+  @container (min-width: 30em) { .links > div { grid-template-columns: repeat(3, 1fr); max-width: 520px; } }
+  @media (max-width: 51.25em) { .view { grid-template-columns: minmax(0, 1fr); } }
+</style>

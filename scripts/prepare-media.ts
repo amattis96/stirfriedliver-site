@@ -10,6 +10,9 @@ const OUT_DIR = path.join(ROOT, 'public', '_media');
 const MANIFEST_PATH = path.join(ROOT, 'src', '.generated', 'media.json');
 const TARGET_WIDTHS = [480, 960, 1600];
 const WORKERS = 4;
+const CARDS_PATH = path.join(ROOT, 'src', '.generated', 'cards.json');
+/** Image shown when a page is shared. `minRow`: a row of artwork never gets lower than this, in px. */
+const CARD = { width: 1200, height: 630, margin: 32, gap: 16, minRow: 460, paper: '#F8F8F5', edge: '#D8D9D8' };
 
 export interface MediaVariant {
   width: number;
@@ -21,6 +24,73 @@ export interface MediaManifestEntry {
   width: number;
   height: number;
   variants: MediaVariant[];
+}
+
+export interface CardEntry {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+interface Picture { src: string; alt: string }
+
+/** One card per work and note, and one for the portrait: which pictures may stand in it, in order. */
+function collectCards(): Map<string, Picture[]> {
+  const cards = new Map<string, Picture[]>();
+  const read = (file: string) => JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, file), 'utf8'));
+  const list = (dir: string): string[] =>
+    fs.existsSync(path.join(CONTENT_DIR, dir)) ? fs.readdirSync(path.join(CONTENT_DIR, dir)).filter((f) => f.endsWith('.json')) : [];
+
+  for (const file of list('work')) {
+    const { cover, sections } = read(`work/${file}`);
+    const pictures: Picture[] = [cover, ...sections.flatMap((s: { pages: { image: Picture }[] }) => s.pages.map((p) => p.image))];
+    cards.set(`work/${path.basename(file, '.json')}`, pictures.filter((p, i) => pictures.findIndex((q) => q.src === p.src) === i));
+  }
+  for (const file of list('journal')) {
+    const { image, imageAlt } = read(`journal/${file}`);
+    cards.set(`journal/${path.basename(file, '.json')}`, [{ src: image, alt: imageAlt }]);
+  }
+  const { portrait } = read('site.json');
+  if (portrait) cards.set('portrait', [portrait]);
+  return cards;
+}
+
+/** Whole pictures side by side on paper, as many as fit: artwork is never cropped, here either. JPEG, which every platform reads. */
+async function prepareCard(key: string, pictures: Picture[], manifest: Record<string, MediaManifestEntry>): Promise<CardEntry> {
+  const room = CARD.width - 2 * CARD.margin;
+  const ratio = (p: Picture) => manifest[p.src].width / manifest[p.src].height;
+  const rowOf = (row: Picture[]) => (room - CARD.gap * (row.length - 1)) / row.reduce((sum, p) => sum + ratio(p), 0);
+
+  const row = [pictures[0]];
+  for (const next of pictures.slice(1)) {
+    if (rowOf([...row, next]) < CARD.minRow) break;
+    row.push(next);
+  }
+  const height = Math.floor(Math.min(CARD.height - 2 * CARD.margin, rowOf(row)));
+  const widths = row.map((p) => Math.floor(height * ratio(p)));
+  const top = Math.round((CARD.height - height) / 2);
+  let left = Math.round((CARD.width - widths.reduce((a, b) => a + b, 0) - CARD.gap * (row.length - 1)) / 2);
+
+  const layers: sharp.OverlayOptions[] = [];
+  for (const [i, p] of row.entries()) {
+    const width = widths[i];
+    const input = await sharp(path.join(MEDIA_DIR, p.src.replace(/^\/media\//, ''))).resize({ width, height, fit: 'fill' }).toBuffer();
+    // a hairline tells white pages from the paper
+    layers.push({ input: { create: { width: width + 2, height: height + 2, channels: 3, background: CARD.edge } }, left: left - 1, top: top - 1 });
+    layers.push({ input, left, top });
+    left += width + CARD.gap;
+  }
+  const card = await sharp({ create: { width: CARD.width, height: CARD.height, channels: 3, background: CARD.paper } })
+    .composite(layers)
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer();
+
+  // Platforms remember a card by its address: a new picture needs a new name.
+  const hash = crypto.createHash('sha256').update(card).digest('hex').slice(0, 8);
+  const name = `card-${key.replace('/', '-')}-${hash}.jpg`;
+  fs.writeFileSync(path.join(OUT_DIR, name), card);
+  return { src: `/_media/${name}`, width: CARD.width, height: CARD.height, alt: row[0].alt };
 }
 
 function collectReferencedMedia(): Set<string> {
@@ -110,6 +180,11 @@ async function main(): Promise<void> {
   );
 
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(Object.fromEntries(refs.map((ref) => [ref, manifest[ref]])), null, 2) + '\n', 'utf8');
+
+  const cards: Record<string, CardEntry> = {};
+  for (const [key, pictures] of collectCards()) cards[key] = await prepareCard(key, pictures, manifest);
+  fs.writeFileSync(CARDS_PATH, JSON.stringify(cards, null, 2) + '\n', 'utf8');
+  console.log(`Prepared ${Object.keys(cards).length} sharing card(s)`);
   console.log(`Prepared ${refs.length} media asset(s) -> ${path.relative(ROOT, OUT_DIR)}`);
 }
 

@@ -10,7 +10,21 @@ interface Props {
     | 'transcript'
     | 'external'
     | 'arrow-up'
-    | 'arrow-down';
+    | 'arrow-down'
+    | 'expand'
+    | 'close'
+    | 'zoom-in'
+    | 'zoom-out'
+    | 'book'
+    | 'brush'
+    | 'plane'
+    | 'person'
+    | 'home'
+    | 'list'
+    | 'bookmark'
+    | 'instagram'
+    | 'x'
+    | 'pixiv';
   size?: number;
   class?: string;
 }
@@ -86,6 +100,21 @@ const { name, size = 20, class: className } = Astro.props;
   )}
   {name === 'arrow-up' && <path d="M12 19V5M6 11l6-6 6 6" />}
   {name === 'arrow-down' && <path d="M12 5v14M6 13l6 6 6-6" />}
+  {name === 'expand' && <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" />}
+  {name === 'close' && <path d="M6 6l12 12M18 6L6 18" />}
+  {name === 'zoom-in' && <path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.4 15.4L20.5 20.5M10.5 8v5M8 10.5h5" />}
+  {name === 'zoom-out' && <path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.4 15.4L20.5 20.5M8 10.5h5" />}
+  {name === 'book' && <path d="M12 7v13M12 7C10.2 5.4 7.5 4.8 3.5 5v13c4-.2 6.7.4 8.5 2 1.8-1.6 4.5-2.2 8.5-2V5c-4-.2-6.7.4-8.5 2z" />}
+  {name === 'brush' && <path d="M20.5 3.5c-4 1.5-8 5-10.5 8.7l2.3 2.3c3.7-2.5 7-6.5 8.2-11zM8.8 13.8a3.4 3.4 0 0 0-3.4 3.4c0 1.7-.9 2.6-2.4 3.1 3.7 1 8.6.3 8.9-3.5a3 3 0 0 0-3.1-3z" />}
+  {name === 'plane' && <path d="M21 3L3 10.5l7 3.5 3.5 7zM21 3L10 14" />}
+  {name === 'person' && <path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" />}
+  {name === 'home' && <path d="M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-5.5h4V20" />}
+  {name === 'list' && <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />}
+  {name === 'bookmark' && <path d="M6.5 4h11v16.5L12 16.5l-5.5 4z" />}
+  {/* Marks of the social networks, reduced to the stroke of the set where they allow it */}
+  {name === 'instagram' && <path d="M8.5 3.5h7a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM17 7h.01" />}
+  {name === 'x' && <path fill="currentColor" stroke="none" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zM17.61 20.644h2.039L6.486 3.24H4.298z" />}
+  {name === 'pixiv' && <path d="M7.5 21V4.5M7.5 8c1.5-2.4 3.5-3.5 6-3.5 3.6 0 6 2.6 6 5.9s-2.4 5.9-6 5.9c-2.3 0-4.3-.8-6-2.5M4.3 7.3l3.2-2.8" />}
 </svg>
 
 <style>

@@ -1,5 +1,6 @@
 ---
-import { SECTIONS, site, type SectionKey } from '../data/site';
+import { getOpenSections } from '../data/content';
+import { site, type SectionKey } from '../data/site';
 import { sitePath } from '../lib/urls';
 import Icon from './Icon.astro';
 
@@ -9,7 +10,7 @@ interface Props {
 }
 
 const { currentSection, currentPath } = Astro.props;
-const items = Object.entries(SECTIONS) as [SectionKey, (typeof SECTIONS)[SectionKey]][];
+const items = await getOpenSections();
 const themes = [
   { value: 'system', label: 'System', icon: 'monitor' },
   { value: 'light', label: 'Light', icon: 'sun' },
@@ -28,7 +29,7 @@ const themes = [
           data-section={key}
           data-t={item.label}
           aria-current={key !== currentSection || currentPath === '/404.html' ? undefined : currentPath === item.href ? 'page' : 'true'}
-        >{item.label}</a>
+        ><span class="sign" lang="zh-Hans" aria-hidden="true">{item.sign}</span><span>{item.label}</span></a>
       ))}
     </nav>
     <button class="theme sq" id="theme" type="button" popovertarget="theme-menu" aria-label="Theme" hidden>
@@ -93,11 +94,11 @@ const themes = [
     menu.addEventListener('click', (e) => { if (e.detail && e.target.closest('label')) setTimeout(() => menu.hidePopover(), 160); });
 
     /* ---- the drop ----
-       Two drops share the bar. One rests on the current item, the other is spare. After a click the
-       next page starts with the old pigment where it was and lets the new one flow in and mix with it. */
+       Two drops share the bar. One rests on the current item, the other is spare. After a click elsewhere the
+       next page starts with the old pigment where it was and lets the new one flow in and mix with it.
+       If the mouse had already wetted the new item, that wash just deepens while the old one dries. */
     let [rest, spare] = nav.querySelectorAll('.drop');
-    let timer;
-    const box = (a, inset = 0) => [a.offsetLeft + inset, nav.offsetWidth - a.offsetLeft - a.offsetWidth + inset];
+    const box = (a) => [a.offsetLeft, nav.offsetWidth - a.offsetLeft - a.offsetWidth];
     const move = (d, [l, r], still) => {
       const quick = still || calm.matches;
       const right = l > (parseFloat(getComputedStyle(d).left) || 0); // the edge facing the destination leads
@@ -108,16 +109,32 @@ const themes = [
     };
     const paint = (d, a) => { d.dataset.section = a.dataset.section; };
     const show = (d, o, ms) => { d.style.setProperty('--to', ms ?? 'var(--t-hover)'); d.style.opacity = o; };
-    const visible = (d) => parseFloat(getComputedStyle(d).opacity) > 0.05;
 
     let from;
+    let lit;
     try {
-      const [key, at] = (sessionStorage.getItem('sfl-drop') ?? '').split(' ');
+      const [key, at, wet] = (sessionStorage.getItem('sfl-drop') ?? '').split(' ');
       sessionStorage.removeItem('sfl-drop');
       if (Date.now() - Number(at) < 6000) from = links.find((a) => a.dataset.section === key);
+      lit = wet === 'lit';
     } catch { /* no storage: the drop simply rests on the current item */ }
 
-    if (current && from && from !== current) {
+    if (current && from && from !== current && lit) {
+      const gap = links.indexOf(current) - links.indexOf(from);
+      nav.classList.add('still');
+      if (Math.abs(gap) === 1) {
+        rest.dataset.wet = gap > 0 ? 'right' : 'left';
+        spare.dataset.wet = gap > 0 ? 'left' : 'right';
+      }
+      paint(rest, from); move(rest, box(from), true); show(rest, 1, '0ms');
+      paint(spare, current); move(spare, box(current), true); show(spare, 0.8, '0ms');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        nav.classList.remove('still');
+        delete spare.dataset.wet;
+        show(spare, 1); show(rest, 0, 'var(--t-trail)');
+        [rest, spare] = [spare, rest];
+      }));
+    } else if (current && from && from !== current) {
       paint(rest, from); move(rest, box(from), true); show(rest, 1, '0ms');
       paint(spare, current); move(spare, box(from), true); show(spare, 0, '0ms');
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -129,32 +146,12 @@ const themes = [
       paint(rest, current); move(rest, box(current), true); show(rest, 1, '0ms');
     }
 
-    const hover = (a) => {
-      if (!a || a === current) { show(spare, 0); return; }
-      if (!visible(spare)) { move(spare, box(a, a.offsetWidth * 0.22), true); void spare.offsetWidth; }
-      paint(spare, a);
-      const [l, r] = box(a);
-      const gap = current ? links.indexOf(a) - links.indexOf(current) : 0;
-      // Next to the current item the drop reaches over its rim: that is where the third colour appears.
-      move(spare, [gap === 1 ? l - 18 : l, gap === -1 ? r - 18 : r]);
-      show(spare, 1);
-    };
-    links.forEach((a) => {
-      a.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        clearTimeout(timer);
-        timer = setTimeout(hover, 50, a); // crossing the bar must not set it off
-      });
-    });
-    nav.addEventListener('pointerleave', () => { clearTimeout(timer); hover(null); });
-
     // Any pointer click inside the site hands the current pigment to the next page. Keyboard: no travel.
     addEventListener('click', (e) => {
       const a = e.target.closest?.('a[href]');
       if (!a || !current || !e.detail || a.origin !== location.origin || a.target) return;
-      try { sessionStorage.setItem('sfl-drop', `${current.dataset.section} ${Date.now()}`); } catch { /* ignore */ }
+      try { sessionStorage.setItem('sfl-drop', `${current.dataset.section} ${Date.now()}${nav.contains(a) && matchMedia('(hover: hover)').matches ? ' lit' : ''}`); } catch { /* ignore */ }
     });
-    addEventListener('pageshow', (e) => { if (e.persisted) { clearTimeout(timer); show(spare, 0, '0ms'); } });
     let width = nav.offsetWidth;
     new ResizeObserver(() => {
       if (!current || nav.offsetWidth === width) return;
@@ -165,10 +162,12 @@ const themes = [
 </script>
 
 <style>
+  @property --wet-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @property --wet-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
   .logo { position: absolute; z-index: 5; top: 18px; left: clamp(16px, 5vw, 64px); font: 700 1.25rem/44px var(--f-title); color: var(--ink); text-decoration: none; }
   .bar {
     --r: 26px; position: fixed; z-index: 20; top: 16px; left: 50%; translate: -50% 0; padding: 6px;
-    display: flex; align-items: center; gap: 4px; max-width: calc(100% - 24px);
+    display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100% - 24px);
   }
   nav { display: flex; position: relative; }
   nav a {
@@ -176,19 +175,48 @@ const themes = [
     text-decoration: none; color: var(--ink); font-weight: 500; border-radius: calc(var(--r) * var(--sq)); corner-shape: squircle;
   }
   nav a[aria-current] { font-weight: 700; }
+  /* The brush sign stands beside its word; where the bar would reach the logo, above it. */
+  .sign { font: 400 1.5rem/1 var(--f-brush); color: var(--deep); }
+  @media (min-width: 68em) {
+    nav a { grid-template-columns: auto auto; column-gap: 8px; align-items: center; padding: 0 18px 0 14px; }
+    nav a::after { grid-column: 2; }
+  }
+  @media (max-width: 67.99em) {
+    nav a { min-height: 60px; row-gap: 3px; line-height: 1.3; }
+    .sign { font-size: 1.375rem; }
+  }
   /* bold twin reserves the width, so the bar never shifts */
   nav a::after { content: attr(data-t); height: 0; visibility: hidden; font-weight: 700; overflow: hidden; }
   .bar :focus-visible { outline-offset: -3px; }
   :global(html:not(.js)) nav a[aria-current] { background: var(--wash); }
 
-  /* Moved by its two edges, each with its own timing. Scaling would distort the corners. */
-  .drop {
-    --r: 20px; position: absolute; z-index: -1; inset: 0 auto; pointer-events: none; opacity: 0;
-    border-radius: calc(var(--r) * var(--sq)); corner-shape: squircle;
+  /* The drop says where you are and is moved by its two edges, each with its own timing: scaling would distort
+     the corners. a::before is the thinner wash of the item under the mouse; it surfaces in place. */
+  .drop, nav a::before {
+    --rad: calc(20px * var(--sq)); position: absolute; z-index: -1; inset: 0 auto; pointer-events: none; opacity: 0;
+    border-radius: var(--rad); corner-shape: squircle;
     background: color-mix(in srgb, var(--pigment) var(--load), var(--void)); mix-blend-mode: var(--glazing);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pigment) 45%, transparent);
-    transition: left var(--tl, 0ms) var(--ease-move), right var(--tr, 0ms) var(--ease-move), opacity var(--to, var(--t-hover)) ease, background-color var(--t-hover) ease;
+    -webkit-mask: linear-gradient(to right, transparent, #000 var(--wet-l), #000 calc(100% - var(--wet-r)), transparent);
+    mask: linear-gradient(to right, transparent, #000 var(--wet-l), #000 calc(100% - var(--wet-r)), transparent);
   }
+  .drop {
+    transition: left var(--tl, 0ms) var(--ease-move), right var(--tr, 0ms) var(--ease-move), opacity var(--to, var(--t-hover)) ease, background-color var(--t-hover) ease,
+      margin var(--t-wet) ease, border-radius var(--t-wet) ease, --wet-l var(--t-wet) ease, --wet-r var(--t-wet) ease;
+  }
+  nav a::before { content: ''; inset: 0; transition: opacity var(--t-wet) ease; }
+
+  /* Wet on wet. Where two washes meet, neither has an edge: each runs into its neighbour and thins out,
+     and the third colour appears in between. */
+  nav { --run: -28px; --t-wet: 380ms; }
+  nav [aria-current] + a::before, .drop[data-wet='left'] { margin-left: var(--run); --wet-l: 48px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  nav a:has(+ [aria-current])::before, .drop[data-wet='right'] { margin-right: var(--run); --wet-r: 48px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  @media (hover: hover) {
+    nav a:not([aria-current]):hover::before { opacity: .8; transition-delay: 50ms; } /* crossing the bar must not set it off */
+    nav:has([aria-current] + a:hover) .drop { margin-right: var(--run); --wet-r: 48px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    nav:has(a:hover + [aria-current]) .drop { margin-left: var(--run); --wet-l: 48px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  }
+  .still .drop { transition: none; }
 
   .theme { --r: 20px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; }
   .theme span { display: none; }
@@ -216,10 +244,11 @@ const themes = [
 
   @media (prefers-reduced-motion: reduce) {
     .drop { transition: opacity 160ms linear !important; }
+    nav a::before { transition: opacity 160ms linear !important; }
     .theme-menu { translate: none !important; }
   }
   @media (forced-colors: active) {
-    .drop { display: none; }
+    .drop, nav a::before { display: none; }
     nav a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
     .theme-menu { border: 2px solid ButtonText; }
     label:has(:checked) { outline: 2px solid Highlight; outline-offset: -2px; }

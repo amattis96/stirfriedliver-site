@@ -6,7 +6,8 @@
   "ongoing": true,
   "cover": {
     "src": "/media/colour-of-the-universe-cover.webp",
-    "alt": "Close-up of Lyu Qin in flat blues: long teal hair, pale yellow eyes, looking to one side."
+    "alt": "Close-up of Lyu Qin in flat blues: long teal hair, pale yellow eyes, looking to one side.",
+    "focus": 60
   },
   "credits": [
     {

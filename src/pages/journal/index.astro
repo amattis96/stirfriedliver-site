@@ -30,7 +30,7 @@ const entries = await getAllJournal();
   <section class="wrap notes" aria-label="Journal notes">
     {entries.map((entry) => (
       <article>
-        <div class="frame sq">
+        <div class="frame preview fixed sq">
           <MediaImage src={entry.data.image} alt={entry.data.imageAlt} sizes="(max-width: 640px) 92vw, 480px" />
         </div>
         <div class="stack">
@@ -51,8 +51,7 @@ const entries = await getAllJournal();
   .notes { display: grid; padding-bottom: var(--s7); }
   article { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s4) var(--s6); align-items: center; padding-block: var(--s5); }
   article + article { border-top: 1.5px solid var(--line); }
-  .frame { aspect-ratio: 4/3; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); transition: box-shadow var(--t-hover) var(--ease-out); }
-  .frame :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .frame { aspect-ratio: 4/3; transition: box-shadow var(--t-hover) var(--ease-out); }
   h2 a { color: var(--ink); text-decoration: none; }
   h2 a::after { content: ''; position: absolute; inset: 0; }
   h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; }

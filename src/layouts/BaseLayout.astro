@@ -4,7 +4,9 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import wenkai from 'lxgw-wenkai-webfont/lxgwwenkai-regular.css?url';
 
+import { getWorkByCategory } from '../data/content';
 import { site, type SectionKey } from '../data/site';
+import { getCard } from '../lib/media';
 import { absoluteSiteUrl, sitePath } from '../lib/urls';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -16,12 +18,15 @@ interface Props {
   canonicalPath: string;
   /** Pages made for reading: on small screens the navigation stays at the top and leaves the bottom to the reader tools. */
   reading?: boolean;
+  /** Image for shared links, see getCard. Default: the comic that opens the home page. */
+  card?: string;
 }
 
-const { title, description = site.homeIntro, section, canonicalPath, reading = false } = Astro.props;
+const { title, description = site.homeIntro, section, canonicalPath, reading = false, card } = Astro.props;
 
 const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
 const canonicalUrl = absoluteSiteUrl(canonicalPath);
+const image = getCard(card ?? `work/${(await getWorkByCategory('comic'))[0]?.id}`);
 const faviconUrl = sitePath('/site/favicon.svg');
 ---
 
@@ -38,6 +43,21 @@ const faviconUrl = sitePath('/site/favicon.svg');
     <meta name="theme-color" content="#1B1E2A" media="(prefers-color-scheme: dark)" />
     <title>{fullTitle}</title>
     <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={card && card !== 'portrait' ? 'article' : 'website'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {image && (
+      <>
+        <meta property="og:image" content={absoluteSiteUrl(image.src)} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content={String(image.width)} />
+        <meta property="og:image:height" content={String(image.height)} />
+        <meta property="og:image:alt" content={image.alt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href={faviconUrl} />
     <script is:inline>
       // Theme: 'system' (default) follows the browser and keeps following it while the page is open.
@@ -86,6 +106,6 @@ const faviconUrl = sitePath('/site/favicon.svg');
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter currentPath={canonicalPath} plain={reading} />
   </body>
 </html>

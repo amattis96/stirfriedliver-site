@@ -4,11 +4,16 @@ import { unitOf } from '../data/site';
 import { renderSafeMarkdown } from '../lib/markdown';
 import { getMediaProps } from '../lib/media';
 import Icon from './Icon.astro';
+import NextComic from './NextComic.astro';
 import MediaImage from './MediaImage.astro';
+import Viewer from './Viewer.astro';
 
-interface Props { entry: WorkDoc }
+interface Props { entry: WorkDoc; next?: WorkDoc | null }
 
-const { category, sections, ongoing } = Astro.props.entry.data;
+const { entry, next = null } = Astro.props;
+const { title, category, sections, ongoing } = entry.data;
+/** Long enough to be read in more than one sitting */
+const resumable = sections.length > 1;
 const unit = unitOf(category, 1);
 const Unit = unit[0].toUpperCase() + unit.slice(1);
 const total = sections.reduce((sum, s) => sum + s.pages.length, 0);
@@ -27,7 +32,12 @@ const chapters = sections.map((section, i) => ({
 }));
 ---
 
-<div class="reader" id="reader" data-unit={unit}>
+<div class="reader" id="reader" data-pages={category === 'comic' ? 'book' : 'single'}>
+  <div class="acts">
+    <a class="btn ink sq start" href={chapters[0].panels[0].original} data-open><Icon name="expand" size={20} /> Read full screen</a>
+    {resumable && <a class="btn wash sq" href="#panel-01" data-resume={entry.id} hidden><Icon name="bookmark" size={20} /> <span>Resume from {unit} <span data-n>1</span></span></a>}
+  </div>
+
   {chapters.length > 1 && (
     <nav class="chips" aria-label="Chapters">
       {chapters.map((c) => <a class="chip sq" href={`#${c.id}`}>{c.heading}</a>)}
@@ -35,16 +45,16 @@ const chapters = sections.map((section, i) => ({
   )}
 
   {chapters.map((c) => (
-    <section class="chapter" id={c.id} aria-labelledby={`${c.id}-title`}>
-      <header class="stack">
-        <h2 id={`${c.id}-title`}>
+    <section class="chapter" id={c.id} aria-label={c.heading}>
+      {(c.heading !== title || c.html) && <header class="stack">
+        {c.heading !== title && <h2 id={`${c.id}-title`}>
           {c.heading} {c.headingZh && <span class="zh-title" lang="zh-Hans">{c.headingZh}</span>}
-        </h2>
+        </h2>}
         {c.html && <div class="prose" set:html={c.html} />}
-      </header>
+      </header>}
 
       {c.panels.map((p) => (
-        <figure class="panel" id={`panel-${String(p.n).padStart(2, '0')}`} data-panel>
+        <figure data-page data-chapter={c.id} class="panel" id={`panel-${String(p.n).padStart(2, '0')}`} data-panel>
           <div class="frame sq">
             <MediaImage
               src={p.image.src}
@@ -67,8 +77,8 @@ const chapters = sections.map((section, i) => ({
                 <div class="prose" set:html={p.notes} />
               </details>
             )}
-            <a class="full" href={p.original} target="_blank" rel="noopener noreferrer" aria-label={`Open ${unit} ${p.n} at full size in a new tab`}>
-              <Icon name="external" size={18} /> Full size
+            <a class="full" href={p.original} data-open aria-label={`Full screen, ${unit} ${p.n}`}>
+              <Icon name="expand" size={18} /> Full screen
             </a>
           </div>
         </figure>
@@ -85,13 +95,48 @@ const chapters = sections.map((section, i) => ({
       <button class="sq" type="button" data-step="-1" aria-label={`Previous ${unit}`}><Icon name="arrow-up" size={22} /></button>
       <span role="status">1 of {total}</span>
       <button class="sq" type="button" data-step="1" aria-label={`Next ${unit}`}><Icon name="arrow-down" size={22} /></button>
+      <button class="sq" type="button" data-open aria-label="Full screen"><Icon name="expand" size={22} /></button>
       <button class="sq" type="button" data-notes aria-expanded="false">Transcript</button>
     </div>
   )}
 </div>
+<Viewer title={title} unit={unit} end={!!next}>
+  {next && (
+    <div class="after">
+      {!ongoing && <p class="end"><span class="zh" lang="zh-Hans" aria-hidden="true">完</span> <span>The end</span></p>}
+      <NextComic entry={next} level="p" />
+    </div>
+  )}
+</Viewer>
 
 <script>
   const reader = document.getElementById('reader');
+  /* Where one left off, kept on this device: the furthest page, until the last one is reached. */
+  const resume = reader?.querySelector<HTMLAnchorElement>('[data-resume]');
+  if (reader && resume) {
+    const key = `sfl-read ${resume.dataset.resume}`;
+    const last = reader.querySelectorAll('[data-page]').length - 1;
+    let far = 0, done = false;
+    try {
+      far = Number(localStorage.getItem(key)) || 0;
+      if (far > 0 && far < last) {
+        resume.hash = `panel-${String(far + 1).padStart(2, '0')}`;
+        resume.querySelector('[data-n]')!.textContent = String(far + 1);
+        resume.hidden = false;
+      }
+    } catch { /* no storage: nothing to resume */ }
+    reader.addEventListener('sfl:page', (e) => {
+      const at = (e as CustomEvent<number>).detail;
+      if (done || at <= far) return;
+      far = at;
+      done = at >= last;
+      try {
+        if (done) localStorage.removeItem(key);
+        else localStorage.setItem(key, String(far));
+      } catch { /* ignore */ }
+    });
+  }
+
   const tools = reader?.querySelector<HTMLElement>('.tools');
   if (reader && tools) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,10 +158,12 @@ const chapters = sections.map((section, i) => ({
       const at = Math.max(0, panels.findLastIndex((p) => p.getBoundingClientRect().top <= mid));
       if (at === now) return;
       now = at;
+      reader.dataset.at = String(now); // where the full-screen reader starts
       status.textContent = `${now + 1} of ${panels.length}`;
       steps[0].setAttribute('aria-disabled', String(now === 0));
       steps[1].setAttribute('aria-disabled', String(now === panels.length - 1));
       label();
+      reader.dispatchEvent(new CustomEvent('sfl:page', { detail: now }));
     };
     let queued = 0;
     addEventListener('scroll', () => { queued ||= requestAnimationFrame(() => { queued = 0; read(); }); }, { passive: true });
@@ -160,18 +207,7 @@ const chapters = sections.map((section, i) => ({
   .notes[open] summary :global(.chevron) { rotate: 180deg; }
   .notes .prose { padding: var(--s1) 18px var(--s4); }
   .full { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 8px; }
+  .after { display: grid; gap: var(--s5); width: min(640px, 100%); margin: auto; }
+  .after .end { padding: 0; }
   .end { display: grid; justify-items: center; gap: var(--s2); max-width: none; padding-block: var(--s4); }
-
-  .tools { --r: 24px; position: fixed; z-index: 15; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 6px; display: flex; gap: 2px; align-items: center; white-space: nowrap; }
-  .tools button { --r: 18px; min-width: 48px; min-height: 48px; padding: 0 14px; display: inline-grid; place-items: center; transition: background-color var(--t-hover) ease, translate var(--t-press) var(--ease-out); }
-  .tools > span { min-width: 3.6em; text-align: center; font-variant-numeric: tabular-nums; }
-  .tools :focus-visible { outline-offset: -3px; }
-  .tools button:not([aria-disabled='true']):hover, .tools button[aria-expanded='true'] { background: color-mix(in srgb, var(--pigment) 26%, transparent); }
-  .tools button:not([aria-disabled='true']):active { translate: 0 1px; }
-  .tools button[aria-disabled='true'] { color: var(--muted); cursor: default; }
-  .tools button[aria-disabled='true'] :global(svg) { opacity: .55; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tools { animation: surface 220ms var(--ease-out); }
-    @keyframes surface { from { opacity: 0; transform: translateY(8px); } }
-  }
 </style>

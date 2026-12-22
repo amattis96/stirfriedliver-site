@@ -71,14 +71,17 @@ figure, ul, ol { margin: 0; }
 .btn {
   --r: var(--r-control); min-height: 52px; padding: 8px 26px; font-weight: 700; line-height: 1.3;
   display: inline-grid; grid-auto-flow: column; gap: 10px; align-items: center; text-decoration: none; color: var(--ink);
-  transition: box-shadow var(--t-hover) var(--ease-out), translate var(--t-press) var(--ease-out);
+  /* Spill and edge are always both there: an inset shadow cannot turn into an outer one, it would jump. */
+  --edge: transparent; --spill: 0 0 0 0 color-mix(in srgb, var(--pigment) 0%, transparent);
+  box-shadow: var(--spill), inset 0 0 0 1.5px var(--edge);
+  transition: box-shadow 320ms ease, translate var(--t-press) var(--ease-out);
 }
 .btn.ink { background: var(--ink); color: var(--paper); }
-.btn.wash { background: var(--wash); color: var(--deep); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pigment) 60%, transparent); }
+.btn.wash { background: var(--wash); color: var(--deep); --edge: color-mix(in srgb, var(--pigment) 60%, transparent); }
 .btn.vivid { background: var(--vivid); color: var(--on-vivid); }
-.btn.line { box-shadow: inset 0 0 0 1.5px var(--line); }
-@media (hover: hover) { .btn:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pigment) 55%, transparent); } }
-.btn:active { translate: 0 2px; box-shadow: 0 0 0 2px var(--pigment); }
+.btn.line { --edge: var(--line); }
+@media (hover: hover) { .btn:hover { --spill: 0 0 0 5px color-mix(in srgb, var(--pigment) 55%, transparent); } }
+.btn:active { translate: 0 2px; --spill: 0 0 0 2px var(--pigment); transition-duration: var(--t-press); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
@@ -86,7 +89,6 @@ figure, ul, ol { margin: 0; }
   background: var(--wash); color: var(--deep); font-weight: 700; text-decoration: none;
   transition: background-color var(--t-hover) ease;
 }
-.chip span { font-weight: 500; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .chip:not([aria-current]):hover { background: color-mix(in srgb, var(--pigment) 45%, var(--wash)); } }
 .chip[aria-current] { background: var(--deep); color: var(--paper); }
 
@@ -96,12 +98,32 @@ figure, ul, ol { margin: 0; }
 .works.gallery { grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; }
 .works.gallery:where(:not(:has(> .work ~ .work))) { grid-template-columns: minmax(0, 400px); }
 
-/* ---------- framed artwork: the frame is rounded, the artwork never is ---------- */
-.frame { --r: var(--r-panel); position: relative; padding: clamp(8px, 1.4vw, 14px); background: #FAFAF7; overflow: hidden;
+/* ---------- framed artwork ---------- */
+.frame { --r: var(--r-panel); --mat: clamp(8px, 1.4vw, 14px); position: relative; padding: var(--mat); background: #FAFAF7; overflow: hidden;
   /* the mat is paper on paper: by day only this edge tells them apart */
   box-shadow: 0 0 0 1.5px light-dark(color-mix(in srgb, var(--ink) 16%, var(--paper)), transparent); }
+/* A preview is rounded with its frame, on the same centre. Pages to be read keep their own corners. */
+.preview .artwork-media { border-radius: calc(max(var(--r-min), var(--r-panel) - var(--mat)) * var(--sq)); corner-shape: squircle; }
+/* In a frame of fixed shape the image takes exactly the size of the artwork, or its corners would fall on blank paper. */
+.preview.fixed { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); container-type: size; }
+.preview.fixed .artwork-media { place-self: center; width: min(100cqw, 100cqh * var(--ratio)); height: auto; aspect-ratio: var(--ratio); }
+.preview.fixed .artwork-media.fill { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: var(--focus) 50%; }
 /* Artwork is never filtered, tinted or blended, in any theme. */
 .artwork-media { filter: none !important; mix-blend-mode: normal !important; }
+
+/* ---------- reader controls, on the page and full screen ---------- */
+.tools { --r: 24px; position: fixed; z-index: 15; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 6px; display: flex; gap: 2px; align-items: center; white-space: nowrap; }
+.tools button { --r: 18px; min-width: 48px; min-height: 48px; padding: 0 14px; display: inline-grid; place-items: center; transition: background-color var(--t-hover) ease, translate var(--t-press) var(--ease-out); }
+.tools > span { min-width: 3.6em; text-align: center; font-variant-numeric: tabular-nums; }
+.tools :focus-visible { outline-offset: -3px; }
+.tools button:not([aria-disabled='true']):hover, .tools button[aria-expanded='true'] { background: color-mix(in srgb, var(--pigment) 26%, transparent); }
+.tools button:not([aria-disabled='true']):active { translate: 0 1px; }
+.tools button[aria-disabled='true'] { color: var(--muted); cursor: default; }
+.tools button[aria-disabled='true'] svg { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .tools { animation: surface 220ms var(--ease-out); }
+  @keyframes surface { from { opacity: 0; transform: translateY(8px); } }
+}
 
 /* ---------- long text ---------- */
 .prose { max-width: 62ch; overflow-wrap: break-word; }
@@ -146,10 +168,10 @@ figure, ul, ol { margin: 0; }
   .opening { padding-top: 84px; align-items: start; }
   .two { grid-template-columns: minmax(0, 1fr); }
   .band { padding-block: var(--s6); }
-  html { scroll-padding-block: 24px 110px; }
-  body { padding-bottom: 96px; }
+  html { scroll-padding-block: 24px 122px; }
 }
 @media (max-width: 40em) {
+  .btn { padding-inline: 20px; }
   .works, .works.pair, .works.gallery { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {

@@ -1,0 +1,37 @@
+---
+/** Every plate of a work at a glance, in rows of equal height. A plate opens in the full-screen reader. */
+import type { WorkDoc } from '../data/content';
+import { unitOf } from '../data/site';
+import { getMediaProps } from '../lib/media';
+import MediaImage from './MediaImage.astro';
+import Viewer from './Viewer.astro';
+
+interface Props { entry: WorkDoc }
+
+const { title, category, sections } = Astro.props.entry.data;
+const plates = sections.flatMap((s) => s.pages).map(({ image }) => {
+  const media = getMediaProps(image.src);
+  return { ...image, href: media.originalSrc, ratio: (media.width ?? 1) / (media.height ?? 1) };
+});
+---
+
+<ul class="gallery" role="list" data-pages="single">
+  {plates.map((p, i) => (
+    <li data-page style={`--ratio:${p.ratio.toFixed(4)}`}>
+      <a class="frame preview sq" href={p.href} data-open><MediaImage src={p.src} alt={p.alt} sizes={`(max-width: 640px) 60vw, ${Math.round(p.ratio * 340)}px`} eager={i < 2} /></a>
+      {p.caption && <p class="small muted">{p.caption}</p>}
+    </li>
+  ))}
+</ul>
+<Viewer title={title} unit={unitOf(category, 1)} />
+
+<style>
+  /* Each plate grows with its own proportions, so a row always ends up with one height. */
+  .gallery { --row: max(min(33vw, 130px), min(24vw, 280px)); --mat: clamp(8px, 1.4vw, 14px); display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 24px); }
+  .gallery::after { content: ''; flex: 2 1 0; } /* keeps the last row from swelling */
+  li { flex: var(--ratio) 1 calc(var(--ratio) * var(--row) + 2 * var(--mat)); }
+  .frame { display: block; transition: box-shadow var(--t-hover) var(--ease-out); }
+  .frame :global(img) { width: 100%; aspect-ratio: var(--ratio); }
+  p { padding: var(--s2) 8px 0; }
+  @media (hover: hover) { .frame:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pigment) 55%, transparent); } }
+</style>

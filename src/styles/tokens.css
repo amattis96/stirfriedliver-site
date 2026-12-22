@@ -45,7 +45,7 @@
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-move: cubic-bezier(.6, 0, .2, 1);
   --t-press: 140ms;   /* button down */
-  --t-hover: 220ms;   /* pigment spilling, drop appearing */
+  --t-hover: 220ms;   /* pigment spilling, small fades */
   --t-lead: 280ms;    /* front edge of a moving drop */
   --t-trail: 460ms;   /* back edge: the lag is what makes it look liquid */
   --t-bloom: 720ms;   /* a wash spreading on paper */

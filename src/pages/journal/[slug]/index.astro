@@ -21,6 +21,7 @@ const { title, date, category, summary, image, imageAlt, caption, body, credits 
   description={summary?.trim() || deriveSummary(body)}
   section="journal"
   canonicalPath={`/journal/${entry.id}/`}
+  card={`journal/${entry.id}`}
 >
   <article class="wrap narrow">
     <header class="opening">

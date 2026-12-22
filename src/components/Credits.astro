@@ -1,0 +1,19 @@
+---
+import type { WorkDoc } from '../data/content';
+
+interface Props { credits: WorkDoc['data']['credits'] }
+
+const { credits } = Astro.props;
+---
+
+<section class="credits" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <ul role="list">
+    {credits.map((c) => <li><strong>{c.name}</strong>, {c.role}<br /><span class="small muted">{c.license}</span></li>)}
+  </ul>
+</section>
+
+<style>
+  .credits { display: grid; gap: var(--s3); margin-top: var(--s7); padding-top: var(--s5); border-top: 1.5px solid var(--line); }
+  h2 { font-size: var(--t-2); }
+</style>

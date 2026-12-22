@@ -4,8 +4,9 @@
   "order": 3,
   "category": "comic",
   "cover": {
-    "src": "/media/language-personality-01.webp",
-    "alt": "Panels 1 to 12, in ink and blue. A student new to the US is surprised that strangers give compliments, and decides to learn from it. Back in China he compliments a flute player, who shies away. At an art studio a black-haired painter says he might not come any more. Offered a hug, he answers \"No!\". Later the student is told that the painter came yesterday and is not coming today."
+    "src": "/media/language-personality-cover.webp",
+    "alt": "Ink and blue drawing: a young man with tousled hair, hands raised to his face, looks to one side with an open smile.",
+    "focus": 50
   },
   "credits": [
     {

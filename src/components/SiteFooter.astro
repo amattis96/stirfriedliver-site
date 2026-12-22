@@ -1,26 +1,93 @@
 ---
-import { SECTIONS, site } from '../data/site';
+/** The last sheet of every page, soaked in the pigment of its section. */
+import { getOpenSections } from '../data/content';
+import { site, WORK_ROOMS } from '../data/site';
+import { contactLinks } from '../lib/social';
 import { sitePath } from '../lib/urls';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentPath: string;
+  /** Next to an open work: paper only, no washes. */
+  plain?: boolean;
+}
+
+const { currentPath, plain = false } = Astro.props;
+const here = (href: string) => (href === currentPath ? 'page' : undefined);
 ---
 
-<footer class="site-footer">
+<footer class:list={['site-footer', { plain }]}>
+  {!plain && <div class="washes" aria-hidden="true"><i></i><i></i></div>}
   <div class="wrap">
-    <p><strong>{site.name}</strong><br /><span class="muted">{site.author}</span></p>
+    <div class="who">
+      <p class="name">{site.name}</p>
+      <p>Comics, illustrations and sketches by {site.author}.</p>
+      {contactLinks.length > 0 && (
+        <ul class="social" role="list">
+          {contactLinks.map((link) => (
+            <li><a class="btn wash sq" href={link.url} rel={link.rel} aria-label={link.label} title={link.label}><Icon name={link.icon} size={22} /></a></li>
+          ))}
+        </ul>
+      )}
+    </div>
     <nav aria-label="Footer">
       <ul role="list">
-        {Object.values(SECTIONS).map((item) => <li><a href={sitePath(item.href)}>{item.label}</a></li>)}
+        {(await getOpenSections()).map(([key, item]) => (
+          <li>
+            <a href={sitePath(item.href)} data-section={key} aria-current={here(item.href)}>
+              <span class="sign" lang="zh-Hans" aria-hidden="true">{item.sign}</span><span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul role="list" aria-label="Kinds of work">
+        {Object.values(WORK_ROOMS).map((room) => <li><a href={sitePath(room.href)} aria-current={here(room.href)}><span>{room.label}</span></a></li>)}
       </ul>
     </nav>
-    <p class="small muted">{site.copyright}</p>
+    <div class="last">
+      <p class="small muted">{site.copyright}</p>
+      <a class="top" href="#main-content">Back to top <Icon name="arrow-up" size={18} /></a>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer { padding-block: var(--s6); border-top: 1.5px solid var(--line); }
-  .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 38ch); gap: var(--s4) var(--s6); align-items: start; }
-  strong { font: 700 1.25rem/1.4 var(--f-title); }
-  ul { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
-  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  @media (max-width: 51.25em) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  .site-footer {
+    --r: var(--r-sheet); position: relative; isolation: isolate; overflow: clip; margin-top: var(--s6); padding-block: var(--s7) var(--s4);
+    border-radius: calc(var(--r) * var(--sq)) calc(var(--r) * var(--sq)) 0 0; corner-shape: squircle;
+    background: color-mix(in srgb, var(--wash) 55%, var(--paper));
+  }
+  .plain { background: none; border-top: 1.5px solid var(--line); border-radius: 0; padding-top: var(--s6); }
+
+  /* Two washes that mix where they meet. Only --ink may be written over them. */
+  .washes i {
+    position: absolute; z-index: -1; aspect-ratio: 940/680; background: var(--pigment); mix-blend-mode: var(--glazing); opacity: calc(var(--stain) * .7);
+    -webkit-mask: url('../assets/washes/wash-b.webp') center/100% 100%; mask: url('../assets/washes/wash-b.webp') center/100% 100%;
+  }
+  .washes i:first-child { width: min(27vw, 380px); left: calc(50% - min(12vw, 170px)); top: -30px; }
+  .washes i:last-child { width: min(22vw, 310px); left: calc(50% - min(4vw, 56px)); top: calc(min(10vw, 141px) - 30px); background: var(--pigment-2); rotate: 180deg; }
+
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s6); }
+  .who { display: grid; gap: var(--s3); justify-items: start; align-content: start; }
+  .who p { max-width: 30ch; }
+  .name { font: 700 var(--t-1)/1.05 var(--f-title); letter-spacing: -.01em; }
+  .social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s2); }
+  .social .btn { min-height: 52px; width: 52px; padding: 0; place-content: center; }
+
+  nav { display: flex; gap: var(--s5) clamp(32px, 6vw, 88px); }
+  nav a, .top { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ink); text-decoration: underline 2px transparent; text-underline-offset: .2em; transition: text-decoration-color var(--t-hover) ease; }
+  nav a:hover, .top:hover { text-decoration-color: currentColor; }
+  nav a[aria-current] { font-weight: 700; }
+  .sign { font: 400 1.5rem/1 var(--f-brush); color: var(--deep); }
+
+  .last { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s5); padding-top: var(--s3); border-top: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+  .top { font-weight: 700; gap: 8px; }
+
+  @media (max-width: 51.25em) {
+    .site-footer { padding-block: var(--s6) 124px; } /* room for the bar */
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    .washes i:first-child { width: 380px; left: auto; right: -170px; top: -70px; }
+    .washes i:last-child { width: 330px; left: auto; right: -160px; top: 90px; }
+  }
+  @media (forced-colors: active) { .washes { display: none; } .site-footer { border-top: 1px solid CanvasText; } }
 </style>

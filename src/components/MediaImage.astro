@@ -7,6 +7,8 @@ interface Props {
   sizes?: string;
   eager?: boolean;
   class?: string;
+  /** Covers only: fill the box and keep this part, in % from the left. */
+  focus?: number;
 }
 
 const {
@@ -15,9 +17,15 @@ const {
   sizes = '(max-width: 768px) 100vw, 800px',
   eager = false,
   class: className,
+  focus,
 } = Astro.props;
 
 const media = getMediaProps(src);
+/** Read by framed previews, see global.css */
+const style = [
+  media.width && media.height && `--ratio:${(media.width / media.height).toFixed(4)}`,
+  focus !== undefined && `--focus:${focus}%`,
+].filter(Boolean).join(';') || undefined;
 ---
 
 <img
@@ -30,5 +38,6 @@ const media = getMediaProps(src);
   loading={eager ? 'eager' : 'lazy'}
   fetchpriority={eager ? 'high' : undefined}
   decoding="async"
-  class:list={['artwork-media', className]}
+  class:list={['artwork-media', focus !== undefined && 'fill', className]}
+  style={style}
 />

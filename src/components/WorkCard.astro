@@ -1,7 +1,6 @@
 ---
-import type { WorkDoc } from '../data/content';
+import { getWorkHref, type WorkDoc } from '../data/content';
 import { ROOM_OF, WORK_ROOMS, unitOf, type SectionKey } from '../data/site';
-import { sitePath } from '../lib/urls';
 import MediaImage from './MediaImage.astro';
 
 interface Props {
@@ -22,9 +21,9 @@ const count = entry.data.sections.reduce((sum, s) => sum + s.pages.length, 0);
 
 <article class="work" data-section={pigment} data-room={pigment === 'work' ? room : undefined}>
   <canvas class="ink" aria-hidden="true"></canvas>
-  <div class="frame sq"><MediaImage src={cover.src} alt={cover.alt} sizes={sizes} eager={eager} /></div>
+  <div class="frame preview fixed sq"><MediaImage src={cover.src} alt={cover.alt} focus={cover.focus} sizes={sizes} eager={eager} /></div>
   <div class="text">
-    <Title><a href={sitePath(`/work/${entry.id}/`)}>{title}</a></Title>
+    <Title><a href={await getWorkHref(entry)}>{title}</a></Title>
     <p>{WORK_ROOMS[room].label}, {count} {unitOf(category, count)}</p>
     {summary && <p class="small">{entry.data.summary}</p>}
   </div>
@@ -49,8 +48,7 @@ const count = entry.data.sections.reduce((sum, s) => sum + s.pages.length, 0);
   }
   [data-room='illustrations'] { --strength: .85; }
   [data-room='sketchbook'] { --strength: .7; }
-  .frame { aspect-ratio: var(--frame, 4/5); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-  .frame :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .frame { aspect-ratio: var(--frame, 4/5); }
   .frame, .text { grid-column: 1; }
   .text { padding-inline: 8px; display: grid; gap: var(--s1); }
   h2, h3 { font-size: var(--t-2); line-height: 1.15; }
